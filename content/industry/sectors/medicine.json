@@ -1,0 +1,48 @@
+{
+  "title": "Dược liệu & Y học cổ truyền",
+  "iconKey": "layers",
+  "subtitle": "Curcuminoid, gingerol, zerumbone và các bài thuốc truyền thống",
+  "summary": "Họ Gừng là nguồn dược liệu chủ lực tại Việt Nam và châu Á: thân rễ nghệ (Curcuma longa), gừng (Zingiber officinale), riềng (Alpinia galanga) và ngải đen (Kaempferia parviflora) được ứng dụng rộng rãi trong tiêu hóa, kháng viêm và thực phẩm bảo vệ sức khỏe.",
+  "imageUrl": "",
+  "seoDescription": "Ứng dụng dược liệu và hoạt chất sinh học từ các loài họ Gừng (Zingiberaceae).",
+  "processSteps": [
+    {
+      "title": "1. Chọn giống & vùng trồng",
+      "body": "Tuyển chọn nguồn giống chuẩn loài, trồng theo tiêu chuẩn GACP-WHO để ổn định hàm lượng hoạt chất."
+    },
+    {
+      "title": "2. Thu hoạch & sơ chế thân rễ",
+      "body": "Thu hoạch đúng chu kỳ sinh trưởng (8–12 tháng), rửa sạch, thái lát và sấy kiểm soát nhiệt độ."
+    },
+    {
+      "title": "3. Chiết xuất & chuẩn hóa",
+      "body": "Chiết xuất curcuminoid, gingerol hoặc cao dược liệu chuẩn hóa, kiểm nghiệm kim loại nặng và vi sinh."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Số loài ứng dụng dược liệu (mẫu)",
+      "value": "6+ loài",
+      "note": "Số liệu khởi đầu trên GingerWiki; cập nhật tiếp qua CMS."
+    }
+  ],
+  "standards": [
+    "GACP-WHO",
+    "Dược điển Việt Nam V",
+    "ISO 22000"
+  ],
+  "featuredSpecies": [
+    "curcuma-longa",
+    "zingiber-officinale",
+    "kaempferia-parviflora",
+    "alpinia-galanga",
+    "zingiber-zerumbet",
+    "alpinia-zerumbet"
+  ],
+  "sources": [
+    {
+      "label": "Plants of the World Online — Zingiberaceae",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30001431-2"
+    }
+  ]
+}

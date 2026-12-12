@@ -1,0 +1,47 @@
+{
+  "title": "Cây cảnh & Hoa cắt cành",
+  "iconKey": "trees",
+  "subtitle": "Hoa đuốc, riềng đỏ, ngải tiên và các loài gừng cảnh nhiệt đới",
+  "summary": "Nhiều loài họ Gừng sở hữu lá sọc đẹp, cụm hoa bền màu và hương thơm dễ chịu, rất được ưa chuộng trong cảnh quan nhiệt đới, khu nghỉ dưỡng và thị trường hoa cắt cành.",
+  "imageUrl": "",
+  "seoDescription": "Ứng dụng cây cảnh và hoa cắt cành từ họ Gừng.",
+  "processSteps": [
+    {
+      "title": "1. Nhân giống vô tính",
+      "body": "Tách thân rễ hoặc nuôi cấy mô tạo cây giống sạch bệnh, đồng đều."
+    },
+    {
+      "title": "2. Chăm sóc vườn ươm",
+      "body": "Điều tiết ánh sáng bán râm, độ ẩm và dinh dưỡng để kích thích cụm hoa."
+    },
+    {
+      "title": "3. Thu hoạch & phối cảnh",
+      "body": "Cắt cành đúng độ nở hoặc cung ứng cây chậu/cây công trình cảnh quan."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Độ bền hoa cắt cành",
+      "value": "7–14 ngày",
+      "note": "Ước tính tham khảo cho Etlingera và Alpinia purpurata."
+    }
+  ],
+  "standards": [
+    "Tiêu chuẩn giống cây trồng",
+    "Kiểm dịch thực vật"
+  ],
+  "featuredSpecies": [
+    "etlingera-elatior",
+    "alpinia-purpurata",
+    "hedychium-coronarium",
+    "alpinia-zerumbet",
+    "zingiber-zerumbet",
+    "zingiber-mioga"
+  ],
+  "sources": [
+    {
+      "label": "Kew Plants of the World Online",
+      "url": "https://powo.science.kew.org/"
+    }
+  ]
+}

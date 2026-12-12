@@ -1,0 +1,47 @@
+{
+  "title": "Gia vị & Thực phẩm",
+  "iconKey": "utensils",
+  "subtitle": "Gừng tươi, bột nghệ, riềng nếp, hoa đuốc và đồ uống thảo mộc",
+  "summary": "Các loài thuộc chi Zingiber, Curcuma, Alpinia và Etlingera tạo nên bản sắc ẩm thực nhiệt đới: từ củ tươi, bột gia vị, mứt gừng đến nụ hoa mioga và hoa đuốc (Etlingera elatior).",
+  "imageUrl": "",
+  "seoDescription": "Ứng dụng gia vị và thực phẩm chế biến từ họ Gừng.",
+  "processSteps": [
+    {
+      "title": "1. Canh tác an toàn",
+      "body": "Trồng luân canh hạn chế bệnh thối thân rễ, tuân thủ VietGAP / GlobalGAP."
+    },
+    {
+      "title": "2. Phân loại & bảo quản tươi",
+      "body": "Làm sạch, phân cỡ thương phẩm hoặc cấp đông/sấy lạnh giữ hương thơm tự nhiên."
+    },
+    {
+      "title": "3. Chế biến sâu",
+      "body": "Nghiền bột mịn, trích ly hương liệu, sản xuất trà gừng, siro và gia vị đóng gói."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Nhóm sản phẩm chính",
+      "value": "Tươi · Khô · Bột",
+      "note": "Phục vụ tiêu dùng nội địa và xuất khẩu gia vị."
+    }
+  ],
+  "standards": [
+    "VietGAP",
+    "HACCP",
+    "ISO 22000"
+  ],
+  "featuredSpecies": [
+    "zingiber-officinale",
+    "curcuma-longa",
+    "alpinia-galanga",
+    "etlingera-elatior",
+    "zingiber-mioga"
+  ],
+  "sources": [
+    {
+      "label": "FAOSTAT — Spices & Ginger",
+      "url": "https://www.fao.org/faostat/en/"
+    }
+  ]
+}

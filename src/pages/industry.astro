@@ -1,0 +1,38 @@
+---
+// Industry hub page — loads all five collections + species, then renders the
+// full hub (plan docs/.plan/industry.md B4).
+import PageShell from '../layouts/PageShell.astro';
+import Industry from '../components/Industry.astro';
+import {
+	listIndustrySectors,
+	listIndustryProducts,
+	listIndustryOrganizations,
+	listIndustryProjects,
+	listIndustryReports,
+	listSpecies,
+} from '../lib/data';
+
+const [sectors, products, organizations, projects, reports, species] = await Promise.all([
+	listIndustrySectors(),
+	listIndustryProducts(),
+	listIndustryOrganizations(),
+	listIndustryProjects(),
+	listIndustryReports(),
+	listSpecies(),
+]);
+---
+
+<PageShell activePath="/industry">
+	<main class="bg-stone-50 pt-24 pb-20">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<Industry
+				sectors={sectors as any}
+				products={products as any}
+				organizations={organizations as any}
+				projects={projects as any}
+				reports={reports as any}
+				species={species as any}
+			/>
+		</div>
+	</main>
+</PageShell>

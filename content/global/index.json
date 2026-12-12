@@ -1,0 +1,53 @@
+{
+  "siteTitle": "GingerWiki",
+  "siteSubtitle": "Bách khoa Họ Gừng (Zingiberaceae)",
+  "brandGlyph": "",
+  "hero": {
+    "eyebrow": "Bách khoa Họ Gừng",
+    "heading": "Khám phá thế giới của",
+    "subheading": "Từ phân loại, hình thái thân rễ và phân bố đến bộ sưu tập ảnh, quan sát thực địa và ứng dụng dược liệu – gia vị của họ Gừng (Zingiberaceae).",
+    "searchPlaceholder": "Tên loài, tên khoa học, chi, địa điểm..."
+  },
+  "chips": [
+    { "icon": "🌿", "label": "Chi Zingiber", "filterValue": "Zingiber" },
+    { "icon": "🟡", "label": "Chi Curcuma", "filterValue": "Curcuma" },
+    { "icon": "🌺", "label": "Chi Alpinia", "filterValue": "Alpinia" },
+    { "icon": "🌸", "label": "Chi Etlingera", "filterValue": "Etlingera" },
+    { "icon": "🌱", "label": "Chi Kaempferia", "filterValue": "Kaempferia" }
+  ],
+  "topics": [
+    { "title": "Gừng gia vị & ẩm thực", "subtitle": "Gừng, nghệ, riềng, mioga", "glyph": "🫚", "photoTone": "yellow", "filterValue": "Zingiber" },
+    { "title": "Dược liệu & tinh dầu", "subtitle": "Hoạt chất sinh học nổi bật", "glyph": "🌿", "photoTone": "green", "filterValue": "Curcuma" },
+    { "title": "Hoa cảnh họ Gừng", "subtitle": "Đa dạng cụm hoa & màu sắc", "glyph": "🌺", "photoTone": "dark", "filterValue": "Etlingera" },
+    { "title": "Chi Riềng (Alpinia)", "subtitle": "Chi lớn nhất họ Zingiberaceae", "glyph": "🌱", "photoTone": "green", "filterValue": "Alpinia" }
+  ],
+  "featuredSpecies": [
+    "zingiber-officinale",
+    "curcuma-longa",
+    "alpinia-galanga",
+    "etlingera-elatior",
+    "zingiber-zerumbet",
+    "hedychium-coronarium",
+    "alpinia-zerumbet",
+    "zingiber-mioga",
+    "alpinia-purpurata",
+    "kaempferia-parviflora"
+  ],
+  "stats": [
+    { "value": "191", "label": "loài họ Gừng" },
+    { "value": "6", "label": "chi chính" },
+    { "value": "373", "label": "điểm phân bố VN" },
+    { "value": "50+", "label": "chi toàn cầu" }
+  ],
+  "statsNote": "*Số loài, chi và điểm phân bố tại Việt Nam tổng hợp từ cơ sở dữ liệu GingerWiki.",
+  "nav": [
+    { "label": "Trang chủ", "icon": "leaf", "href": "/" },
+    { "label": "Tra cứu", "icon": "search", "href": "/explorer" },
+    { "label": "Phân loại", "icon": "library", "href": "/taxonomy" },
+    { "label": "Bản đồ", "icon": "globe", "href": "/map" },
+    { "label": "Ứng dụng", "icon": "factory", "href": "/industry" },
+    { "label": "Nghiên cứu", "icon": "microscope", "href": "/research" },
+    { "label": "Cộng đồng", "icon": "users", "href": "/community" },
+    { "label": "Thư viện ảnh", "icon": "info", "href": "/gallery" }
+  ]
+}

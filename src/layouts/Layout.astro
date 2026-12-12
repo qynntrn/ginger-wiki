@@ -1,0 +1,225 @@
+---
+// Global shell: sticky nav, content slot, footer.
+import '../styles/global.css';
+import { Leaf, Search, Globe, Library, Users, Info, Factory, Microscope, Menu, X, Share2, MessageSquare, Mail, MapPin } from '@lucide/astro';
+import { cn } from '../lib/utils';
+
+export interface CmsGlobal {
+	siteTitle?: string | null;
+	siteSubtitle?: string | null;
+	brandGlyph?: string | null;
+	nav?: { label?: string | null; icon?: string | null; href?: string | null }[] | null;
+}
+
+interface Props {
+	global: CmsGlobal;
+	activePath?: string;
+}
+
+const { global, activePath = '/' } = Astro.props;
+const nav = global.nav ?? [];
+// Brand already links home, so the desktop bar skips the "/" entry.
+const links = nav.filter((item) => item.href !== '/');
+
+const iconMap: Record<string, any> = {
+	leaf: Leaf,
+	search: Search,
+	globe: Globe,
+	library: Library,
+	users: Users,
+	info: Info,
+	factory: Factory,
+	microscope: Microscope,
+};
+
+const isActive = (href?: string | null) =>
+	href === '/' ? activePath === '/' : activePath === href || activePath.startsWith((href || '') + '/');
+---
+
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<title>{global.siteTitle ?? 'GingerWiki'}</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..800;1,8..60,400..600&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body class="min-h-screen font-sans text-stone-900 selection:bg-emerald-100 selection:text-emerald-900">
+		<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-white">Bỏ qua điều hướng</a>
+		<nav class="fixed top-0 right-0 left-0 z-50 border-b border-stone-200 bg-stone-50">
+			<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+				<div class="flex h-16 items-center gap-4">
+					<a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Trang chủ">
+						<img src="/logo.png" alt="" width="303" height="143" class="h-9 w-auto" />
+						<span class="font-serif text-2xl font-bold tracking-tight text-stone-900">{global.siteTitle ?? 'GingerWiki'}</span>
+					</a>
+
+					<div class="hidden items-center gap-0.5 xl:flex">
+						{
+							links.map((item) => (
+								<a
+									href={item.href || '/'}
+									aria-current={isActive(item.href) ? 'page' : undefined}
+									class={cn(
+										'rounded-md px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors',
+										isActive(item.href) ? 'text-emerald-800 underline decoration-2 underline-offset-8' : 'text-stone-600 hover:text-stone-900'
+									)}
+								>
+									{item.label}
+								</a>
+							))
+						}
+					</div>
+
+					<div class="relative ml-auto w-full max-w-xs xl:w-52 xl:shrink-0" id="site-search">
+						<label for="site-search-input" class="sr-only">Tìm loài hoặc chi</label>
+						<Search size={16} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+						<input
+							id="site-search-input"
+							type="search"
+							autocomplete="off"
+							placeholder="Tìm loài, chi…"
+							role="combobox"
+							aria-expanded="false"
+							aria-controls="site-search-results"
+							aria-autocomplete="list"
+							class="h-10 w-full rounded-lg border border-stone-200 bg-white pr-3 pl-9 text-sm text-stone-900 placeholder:text-stone-500 focus:border-emerald-600 focus:outline-none"
+						/>
+						<ul id="site-search-results" role="listbox" class="absolute top-full right-0 mt-1 hidden max-h-96 w-72 sm:left-0 sm:w-auto overflow-auto rounded-lg border border-stone-200 bg-white py-1 shadow-lg"></ul>
+					</div>
+
+					<button
+						id="mobile-nav-toggle"
+						class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 xl:hidden"
+						aria-label="Mở menu"
+						aria-expanded="false"
+						aria-controls="mobile-nav"
+					>
+						<Menu size={22} class="icon-open" />
+						<X size={22} class="icon-close hidden" />
+					</button>
+				</div>
+			</div>
+
+			<div id="mobile-nav" class="hidden border-t border-stone-200 bg-stone-50 xl:hidden">
+				<div class="mx-auto max-w-7xl space-y-1 px-4 pt-2 pb-5 sm:px-6">
+					{
+						nav.map((item) => {
+							const IconComp = iconMap[(item.icon || '').toLowerCase()] ?? null;
+							return (
+								<a
+									href={item.href || '/'}
+									class={cn(
+										'flex items-center gap-3 rounded-lg px-4 py-3 text-base font-medium transition-colors',
+										isActive(item.href) ? 'bg-emerald-50 text-emerald-800' : 'text-stone-700 hover:bg-stone-100'
+									)}
+								>
+									{IconComp && <IconComp size={20} aria-hidden="true" />}
+									{item.label}
+								</a>
+							);
+						})
+					}
+				</div>
+			</div>
+		</nav>
+
+		<main id="main-content" class="pt-16">
+			<slot />
+		</main>
+
+		<footer class="border-t border-stone-800 bg-stone-950 pt-16 pb-10 text-stone-100">
+			<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+				<div class="mb-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+					<div>
+						<a href="/" class="group mb-5 flex items-center gap-2.5">
+							<img src="/logo.png" alt="" width="303" height="143" class="h-10 w-auto" />
+							<div class="flex flex-col">
+								<span class="font-serif text-2xl font-bold text-white">{global.siteTitle ?? 'GingerWiki'}</span>
+							</div>
+						</a>
+						<p class="max-w-sm text-sm leading-relaxed text-stone-400">
+							Bách khoa mở về họ Gừng (Zingiberaceae) tại Việt Nam — nơi tra cứu phân loại, hình thái, phân bố và tư liệu phục vụ học tập, nghiên cứu và bảo tồn.
+						</p>
+						<div class="mt-6 flex gap-3">
+							{
+								[Share2, Globe, MessageSquare, Mail].map((I) => (
+									<a
+										href="#"
+										class="flex h-10 w-10 items-center justify-center rounded-full border border-stone-800 text-stone-400 transition-colors hover:border-emerald-600 hover:text-white"
+										aria-label="Liên kết mạng xã hội"
+									>
+										<I size={18} />
+									</a>
+								))
+							}
+						</div>
+					</div>
+
+					<div>
+						<h2 class="mb-5 text-sm font-bold text-stone-200">Dữ liệu</h2>
+						<ul class="space-y-3 text-sm text-stone-400">
+							<li><a href="/explorer" class="transition-colors hover:text-emerald-300">Khám phá loài</a></li>
+							<li><a href="/taxonomy" class="transition-colors hover:text-emerald-300">Hệ thống phân loại</a></li>
+							<li><a href="/map" class="transition-colors hover:text-emerald-300">Bản đồ phân bố</a></li>
+							<li><a href="/gallery" class="transition-colors hover:text-emerald-300">Thư viện hình ảnh</a></li>
+							<li><a href="/industry" class="transition-colors hover:text-emerald-300">Ứng dụng & kinh tế</a></li>
+						</ul>
+					</div>
+
+					<div>
+						<h2 class="mb-5 text-sm font-bold text-stone-200">Cộng đồng</h2>
+						<ul class="space-y-3 text-sm text-stone-400">
+							<li><a href="/community" class="transition-colors hover:text-emerald-300">Diễn đàn đóng góp</a></li>
+							<li><a href="/research" class="transition-colors hover:text-emerald-300">Nghiên cứu khoa học</a></li>
+							<li><a href="/admin" class="transition-colors hover:text-emerald-300">Đăng nhập quản trị</a></li>
+						</ul>
+					</div>
+
+					<div>
+						<h2 class="mb-5 text-sm font-bold text-stone-200">Liên hệ</h2>
+						<ul class="space-y-4 text-sm text-stone-400">
+							<li class="flex gap-3">
+								<MapPin size={18} class="mt-0.5 shrink-0 text-emerald-500" aria-hidden="true" />
+								<span>Dự án GingerWiki<br />Việt Nam</span>
+							</li>
+							<li class="flex gap-3">
+								<Mail size={18} class="mt-0.5 shrink-0 text-emerald-500" aria-hidden="true" />
+								<span>github.com/qynntrn/ginger-wiki</span>
+							</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="flex flex-col items-start justify-between gap-4 border-t border-stone-800 pt-8 text-xs text-stone-500 md:flex-row md:items-center">
+					<p>© 2026 {global.siteTitle ?? 'GingerWiki'}. Bảo lưu mọi quyền.</p>
+					<div class="flex flex-wrap gap-x-6 gap-y-2">
+						<a href="#" class="transition-colors hover:text-stone-200">Chính sách riêng tư</a>
+						<a href="#" class="transition-colors hover:text-stone-200">Điều khoản sử dụng</a>
+						<a href="#" class="transition-colors hover:text-stone-200">Cài đặt cookie</a>
+					</div>
+				</div>
+			</div>
+		</footer>
+
+		<script>
+			import '../components/site-search';
+			const toggle = document.getElementById('mobile-nav-toggle');
+			const panel = document.getElementById('mobile-nav');
+			toggle?.addEventListener('click', () => {
+				const expanded = toggle.getAttribute('aria-expanded') === 'true';
+				toggle.setAttribute('aria-expanded', String(!expanded));
+				panel?.classList.toggle('hidden');
+				toggle.querySelector('.icon-open')?.classList.toggle('hidden');
+				toggle.querySelector('.icon-close')?.classList.toggle('hidden');
+			});
+		</script>
+	</body>
+</html>

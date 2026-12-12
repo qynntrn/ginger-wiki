@@ -1,0 +1,57 @@
+{
+  "name": "gingerwiki",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+		"dev": "bunx --bun astro dev --port 34300",
+		"build": "bunx --bun astro build",
+		"start": "bun server.mjs",
+		"prod": "bun run build && bun run start",
+		"pm2:start": "bun run build && bunx pm2 start server.mjs --name gingerwiki --interpreter \"$(command -v bun)\" --update-env && bunx pm2 save",
+		"pm2:restart": "bun run build && bunx pm2 restart gingerwiki --update-env && bunx pm2 save",
+		"pm2:stop": "bunx pm2 stop gingerwiki && bunx pm2 save",
+		"pm2:startup": "bunx pm2 startup systemd",
+		"check": "bunx --bun astro check",
+		"test": "for t in tests/*.test.mjs; do bun \"$t\" || exit 1; done && bun scripts/verify-taxonomy.mjs",
+		"kill": "bun scripts/kill.mjs",
+		"crawl": "bun scripts/crawl-species.mjs",
+		"plantwiki": "bun scripts/plantwiki.js",
+		"plantwiki:map": "bun scripts/plantwiki.js --sync-map",
+		"plantwiki:astro": "bun scripts/plantwiki.js --sync-map --to-astro",
+		"phenomics": "bun scripts/plantwiki-phenomics.js",
+		"merge-crawl": "bun scripts/merge-crawl-data.mjs",
+		"mirror-images": "bun scripts/mirror-species-images.mjs",
+		"verify": "bun scripts/verify-crawl.mjs",
+		"verify:taxonomy": "bun scripts/verify-taxonomy.mjs",
+		"fetch-sources": "bun scripts/fetch-sources.mjs",
+		"fetch-sources:all": "bun scripts/fetch-sources.mjs --all",
+		"extract-sections": "bun scripts/extract-sections.mjs",
+		"help": "bun scripts/help.mjs"
+  },
+  "engines": {
+    "node": ">=22.9",
+    "bun": ">=1.2"
+  },
+  "overrides": {
+    "vite": "7.3.7"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.6",
+    "astro": "^6.4.8",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@mdx-js/mdx": "^3.1.1",
+    "@lucide/astro": "^1.48.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.20.4",
+    "puppeteer-core": "^25.12.0",
+		"sharp": "^0.34.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "yaml": "^2.8.1"
+  }
+}

@@ -1,0 +1,53 @@
+---
+// Stats band: key dataset signals in a compact, readable strip.
+import { Leaf, Database, Image, Users } from '@lucide/astro';
+
+interface Stat {
+	value?: string | null;
+	label?: string | null;
+}
+
+interface Props {
+	stats?: Stat[] | null;
+	note?: string | null;
+}
+
+const { stats, note } = Astro.props;
+
+const accents = [
+	'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100',
+	'bg-amber-50 text-amber-700 ring-1 ring-amber-100',
+	'bg-sky-50 text-sky-700 ring-1 ring-sky-100',
+	'bg-stone-100 text-stone-700 ring-1 ring-stone-200',
+];
+const icons = [Leaf, Database, Image, Users];
+
+const list = (stats && stats.length ? stats : [
+	{ value: '—', label: 'loài' },
+	{ value: '—', label: 'chi' },
+	{ value: '—', label: 'ảnh' },
+	{ value: '—', label: 'bản ghi' },
+]).slice(0, 4);
+---
+
+<section class="border-y border-stone-200/70 bg-[#f7f5f0] py-14 md:py-16">
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+		<div class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+			{
+				list.map((stat, i) => {
+					const I = icons[i % icons.length] as any;
+					return (
+						<div class="rounded-2xl border border-stone-200/80 bg-white/90 p-5 shadow-[0_1px_0_rgba(28,25,23,0.04)] md:p-6">
+							<div class={`mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl ${accents[i % accents.length]}`}>
+								<I size={22} aria-hidden="true" />
+							</div>
+							<p class="text-2xl font-black tracking-tight text-stone-900 md:text-3xl">{stat.value}</p>
+							<p class="mt-1 text-xs font-semibold tracking-wide text-stone-500">{stat.label}</p>
+						</div>
+					);
+				})
+			}
+		</div>
+		{note && <p class="mx-auto mt-6 max-w-3xl text-center text-sm leading-relaxed text-stone-500">{note}</p>}
+	</div>
+</section>

@@ -1,0 +1,16 @@
+{
+  "title": "Điều tra & bảo tồn nguồn gen họ Gừng (Zingiberaceae) tại Việt Nam",
+  "sectorSlugs": [
+    "ornamental",
+    "essential-oil",
+    "medicine"
+  ],
+  "type": "case-study",
+  "location": "Việt Nam",
+  "status": "active",
+  "year": 2025,
+  "capacity": "191 loài trong bộ dữ liệu khởi đầu",
+  "investmentUsd": 0,
+  "summary": "Tổng hợp dữ liệu phân bố thực địa, hình thái và DNA barcode cho các chi bản địa thuộc họ Zingiberaceae.",
+  "sourceUrl": "https://powo.science.kew.org/"
+}

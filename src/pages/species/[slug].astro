@@ -1,0 +1,304 @@
+---
+// Species profile rebuilt after the ZIP template's SpeciesDetail.tsx.
+import PageShell from '../../layouts/PageShell.astro';
+import Photo from '../../components/Photo.astro';
+import Map from '../../components/Map.astro';
+import { fetchSpeciesDetail, fetchSpeciesList } from '../../lib/data';
+import { ChevronRight, BadgeCheck } from '@lucide/astro';
+import { groupOf, genusSlug } from '../../lib/groups.mjs';
+
+export async function getStaticPaths() {
+  const species = await fetchSpeciesList();
+  return species.map((s: any) => ({ params: { slug: s._sys?.filename } }));
+}
+
+const { slug } = Astro.params;
+const species = (await fetchSpeciesDetail(slug!)) as any;
+if (!species) return Astro.redirect('/explorer');
+
+// `> Nguồn:` footers are lifted out of the body by src/lib/remark-sources.mjs.
+const { Content, headings = [], sourceList: { sources, updated: sourcesUpdated } } = species;
+
+const photo = species.imageUrl || null;
+
+const quickFacts = [
+  { label: 'Chiều cao', value: species.height },
+  { label: 'Đường kính', value: species.diameter },
+  { label: 'Dạng mọc', value: (species.growthHabit || []).join(', ') },
+  { label: 'Khí hậu', value: (species.climate || []).join(', ') },
+  { label: 'Khu vực', value: (species.regions || []).join(', ') },
+  { label: 'Mùa hoa', value: (species.floweringMonths || []).length ? `Tháng ${species.floweringMonths.join(', ')} (iNaturalist)` : null },
+].filter((f) => f.value);
+
+const idCards = species.identification || [];
+const useCards = species.useCards || [];
+const pins = (species.distributionPins || []).map((p: any) => p.pinClass).filter(Boolean);
+const slugByName = new globalThis.Map(
+  (await fetchSpeciesList()).flatMap((s: any) => [s.name, s.latin].filter(Boolean).map((n: string) => [n.toLowerCase(), s._sys?.filename])),
+);
+const related = (species.relatedSpeciesNames || []).map((n: string) => {
+  const target = slugByName.get(n.toLowerCase());
+  return target
+    ? { name: n, href: `/species/${target}`, external: false }
+    : { name: n, href: `https://www.inaturalist.org/taxa/search?q=${encodeURIComponent(n)}`, external: true };
+});
+const stats = [
+  { value: species.contributorCount, label: 'Người đóng góp' },
+  { value: species.observationCount, label: 'Quan sát' },
+  { value: species.verifiedCount, label: 'Bản ghi xác thực' },
+].filter((s) => s.value != null);
+
+const group = groupOf(species);
+const nameIsLatin = !!species.latin && species.name === species.latin;
+const crumbs = [
+  { label: 'Trang chủ', href: '/' },
+  group && { label: group.label, href: `/explorer?filter=${encodeURIComponent(group.label)}` },
+  species.family && { label: species.family, href: `/taxonomy${group?.key === 'gung' ? '#gung' : ''}`, italic: false },
+  species.genus && { label: species.genus, href: `/genus/${genusSlug(species.genus)}`, italic: true },
+].filter(Boolean) as { label: string; href: string; italic?: boolean }[];
+
+// Wiki table of contents: body h2s + the page-level sections rendered below.
+const toc = [
+  ...headings.filter((h: any) => h.depth === 2).map((h: any) => ({ id: h.slug, text: h.text })),
+  useCards.length > 0 && { id: 'cong-dung-ben-vung', text: 'Công dụng bền vững' },
+  (species.identification || []).length > 0 && { id: 'nhan-dien-nhanh', text: 'Nhận diện nhanh' },
+  (species.relatedSpeciesNames || []).length > 0 && { id: 'loai-lien-quan', text: 'Loài liên quan' },
+  sources.length > 0 && { id: 'nguon-tham-khao', text: 'Nguồn tham khảo' },
+].filter(Boolean) as { id: string; text: string }[];
+
+const classification = [
+  { label: 'Họ', value: species.family },
+  { label: 'Phân họ', value: species.subfamily },
+  { label: 'Tông', value: species.tribe },
+  { label: 'Chi', value: species.genus },
+  { label: 'Loài', value: species.speciesEpithet },
+  { label: 'Tác giả', value: species.author ? `${species.author} · ${species.nameStatus || ''}` : null },
+].filter((c) => c.value);
+const SOURCES_VISIBLE = 5;
+---
+
+<PageShell activePath="/species">
+  <div class="bg-stone-50 pt-8 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-stone-500">
+        {
+          crumbs.map((c) => (
+            <>
+              <a href={c.href} class:list={['hover:text-emerald-700', c.italic && 'italic']}>{c.label}</a>
+              <ChevronRight size={14} aria-hidden="true" />
+            </>
+          ))
+        }
+        <span class="text-stone-900" aria-current="page">{species.name}</span>
+      </nav>
+
+      <header class="mb-8 border-b border-stone-200 pb-6">
+        <h1 class:list={['text-4xl font-bold tracking-tight text-stone-900 md:text-5xl', nameIsLatin && 'font-serif italic']}>{species.name}</h1>
+        <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-stone-600">
+          {!nameIsLatin && <span class="font-serif text-xl italic">{species.latin}</span>}
+          {
+            species.verified && (
+              <span class="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
+                <BadgeCheck size={16} aria-hidden="true" /> Đã xác thực
+              </span>
+            )
+          }
+        </p>
+        {
+          (species.commonNameVi || species.commonNameEn) && (
+            <p class="mt-1 text-base text-stone-500">
+              {[species.commonNameVi, species.commonNameEn].filter(Boolean).join(' · ')}
+            </p>
+          )
+        }
+      </header>
+
+      <div class="grid gap-10 lg:grid-cols-12">
+        {
+          toc.length > 1 && (
+            <nav aria-label="Mục lục" class="hidden lg:col-span-3 lg:block">
+              <div class="sticky top-24 border-l border-stone-200 pl-4">
+                <h2 class="mb-3 text-sm font-semibold text-stone-900">Mục lục</h2>
+                <ol class="space-y-2 text-sm">
+                  {toc.map((t) => (
+                    <li><a href={`#${t.id}`} class="text-stone-600 hover:text-emerald-700">{t.text}</a></li>
+                  ))}
+                </ol>
+              </div>
+            </nav>
+          )
+        }
+
+        <article class:list={[toc.length > 1 ? 'lg:col-span-9' : 'lg:col-span-12', 'min-w-0']}>
+          <aside aria-label="Thông tin phân loại" class="mb-8 w-full overflow-hidden rounded-lg border border-stone-200 bg-white text-sm md:float-right md:ml-8 md:w-80">
+            <h2 class="bg-emerald-800 px-4 py-2 text-center text-base font-semibold text-white">{species.name}</h2>
+            {
+              photo ? (
+                <figure>
+                  <img src={photo} alt={species.name || ''} width="320" height="320" class="aspect-square w-full object-cover" />
+                  {species.imageCredit && <figcaption class="px-3 py-1 text-xs text-stone-500">{species.imageCredit}</figcaption>}
+                </figure>
+              ) : (
+                <Photo tone={species.photoTone || 'green'} glyph="🌿" class="aspect-square w-full" />
+              )
+            }
+            <h3 class="border-y border-stone-200 bg-stone-100 px-4 py-1.5 text-center font-semibold text-stone-700">Phân loại khoa học</h3>
+            <dl class="divide-y divide-stone-100">
+              {classification.map((item) => (
+                <div class="grid grid-cols-5 gap-2 px-4 py-1.5">
+                  <dt class="col-span-2 text-stone-500">{item.label}</dt>
+                  <dd class="col-span-3 text-stone-900">
+                    {item.label === 'Chi' ? <a href={`/genus/${genusSlug(item.value)}`} class="text-emerald-800 italic hover:underline">{item.value}</a> : item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {
+              quickFacts.length > 0 && (
+                <>
+                  <h3 class="border-y border-stone-200 bg-stone-100 px-4 py-1.5 text-center font-semibold text-stone-700">Đặc điểm</h3>
+                  <dl class="divide-y divide-stone-100">
+                    {quickFacts.map((f) => (
+                      <div class="grid grid-cols-5 gap-2 px-4 py-1.5">
+                        <dt class="col-span-2 text-stone-500">{f.label}</dt>
+                        <dd class="col-span-3 text-stone-900 tabular-nums">{f.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              )
+            }
+            {
+              (species.synonyms || []).length > 0 && (
+                <>
+                  <h3 class="border-y border-stone-200 bg-stone-100 px-4 py-1.5 text-center font-semibold text-stone-700">Đồng nghĩa</h3>
+                  <p class="px-4 py-2 text-stone-700 italic">{(species.synonyms || []).join('; ')}</p>
+                </>
+              )
+            }
+            {
+              stats.length > 0 && (
+                <dl class="divide-y divide-stone-100 border-t border-stone-200">
+                  {stats.map((s) => (
+                    <div class="grid grid-cols-5 gap-2 px-4 py-1.5">
+                      <dt class="col-span-3 text-stone-500">{s.label}</dt>
+                      <dd class="col-span-2 text-right text-stone-900 tabular-nums">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )
+            }
+          </aside>
+
+          {
+            toc.length > 1 && (
+              <details class="mb-6 rounded-lg border border-stone-200 bg-white lg:hidden">
+                <summary class="cursor-pointer px-4 py-3 text-base font-semibold text-stone-900">Mục lục</summary>
+                <ol class="space-y-2 border-t border-stone-100 px-4 py-3 text-base">
+                  {toc.map((t) => (
+                    <li><a href={`#${t.id}`} class="text-emerald-800 hover:underline">{t.text}</a></li>
+                  ))}
+                </ol>
+              </details>
+            )
+          }
+
+          <div class="mdx-body"><Content /></div>
+
+          {
+            useCards.length > 0 && (
+              <section class="clear-both pt-6">
+                <h2 id="cong-dung-ben-vung" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">Công dụng bền vững</h2>
+                <ul class="grid gap-x-8 gap-y-3 md:grid-cols-2">
+                  {useCards.map((u: any) => (
+                    <li class="flex items-start gap-3">
+                      <span class="text-xl" aria-hidden="true">{u.icon}</span>
+                      <span>
+                        <span class="block font-semibold text-stone-900">{u.title}</span>
+                        <span class="block text-sm text-stone-600">{u.subtitle}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          {
+            idCards.length > 0 && (
+              <section class="clear-both pt-8">
+                <h2 id="nhan-dien-nhanh" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">Nhận diện nhanh</h2>
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                  {idCards.map((c: any) => (
+                    <figure class="overflow-hidden rounded-lg border border-stone-200 bg-white">
+                      <Photo tone={c.photoTone || 'green'} glyph={c.glyph} class="aspect-square w-full" />
+                      <figcaption class="p-2 text-center text-sm text-stone-700">{c.label}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+
+          {/* <!-- Distribution map (hidden temporarily) -->
+          <div class="mb-12">
+            <h3 class="mb-6 text-2xl font-bold text-stone-900">Phân bố</h3>
+            <Map pins={pins.length ? pins : ['p1', 'p2', 'p3']} minHeight={380} legend />
+          </div> */}
+
+          {
+            related.length > 0 && (
+              <section class="clear-both pt-8">
+                <h2 id="loai-lien-quan" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">Loài liên quan</h2>
+                <ul class="flex flex-wrap gap-x-6 gap-y-2">
+                  {related.map((r: { name: string; href: string; external: boolean }) => (
+                    <li>
+                      <a href={r.href} class="text-emerald-800 italic hover:underline" {...(r.external && { target: '_blank', rel: 'noopener' })}>{r.name}</a>
+                      {r.external && <span class="ml-1 text-xs text-stone-500">iNaturalist</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          {
+            sources.length > 0 && (
+              <section class="clear-both pt-8">
+                <h2 id="nguon-tham-khao" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">
+                  Nguồn tham khảo
+                  {sourcesUpdated && <span class="ml-2 text-sm font-normal text-stone-500">cập nhật {sourcesUpdated}</span>}
+                </h2>
+                <ol class="list-decimal space-y-1.5 pl-6 text-sm text-stone-700">
+                  {sources.slice(0, SOURCES_VISIBLE).map((s: { label: string; url: string }) => (
+                    <li>
+                      <span class="font-semibold">{s.label}</span>{' '}
+                      <a href={s.url} class="break-all text-emerald-700 hover:underline" rel="noopener noreferrer" target="_blank">
+                        {s.url.replace(/^https?:\/\//, '')}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+                {sources.length > SOURCES_VISIBLE && (
+                  <details class="mt-2">
+                    <summary class="cursor-pointer py-2 text-sm font-semibold text-emerald-700">Xem thêm {sources.length - SOURCES_VISIBLE} nguồn</summary>
+                    <ol start={SOURCES_VISIBLE + 1} class="list-decimal space-y-1.5 pl-6 text-sm text-stone-700">
+                      {sources.slice(SOURCES_VISIBLE).map((s: { label: string; url: string }) => (
+                    <li>
+                      <span class="font-semibold">{s.label}</span>{' '}
+                      <a href={s.url} class="break-all text-emerald-700 hover:underline" rel="noopener noreferrer" target="_blank">
+                        {s.url.replace(/^https?:\/\//, '')}
+                      </a>
+                    </li>
+                  ))}
+                    </ol>
+                  </details>
+                )}
+              </section>
+            )
+          }
+        </article>
+      </div>
+    </div>
+  </div>
+</PageShell>

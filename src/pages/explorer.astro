@@ -1,0 +1,32 @@
+---
+// Explorer page — client-side filtering island in the new template design.
+import PageShell from '../layouts/PageShell.astro';
+import Explorer from '../components/Explorer.astro';
+import { fetchSpeciesList } from '../lib/data';
+import { regionOptions } from '../lib/explorer-region.mjs';
+
+const species = await fetchSpeciesList();
+const filter = Astro.url.searchParams.get('filter') || '';
+const q = Astro.url.searchParams.get('q') || '';
+const regions = regionOptions(species);
+---
+
+<PageShell activePath="/explorer">
+  <main class="bg-stone-50 pt-24 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+        <div>
+          <h1 class="mb-2 text-4xl font-black text-stone-900">Tra cứu loài</h1>
+          <p class="text-stone-500">Tìm kiếm và lọc loài trong cơ sở dữ liệu họ Gừng (Zingiberaceae).</p>
+        </div>
+        <a
+          href="/map"
+          class="rounded-xl border border-stone-200 bg-white px-5 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50"
+        >
+        Xem trên bản đồ →
+        </a>
+      </div>
+      <Explorer species={species as any} initialFilter={filter} initialQuery={q} regions={regions} />
+    </div>
+  </main>
+</PageShell>

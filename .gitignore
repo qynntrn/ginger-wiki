@@ -1,0 +1,19 @@
+node_modules
+dist
+.astro
+.env
+.env.local
+.env.production
+
+# crawler output (regenerable via bun run crawl)
+.data/
+.data-test/
+
+# typescript incremental build info
+tsconfig.tsbuildinfo
+/bun.lock
+/package-lock.json
+
+# local junk
+.DS_Store
+.screenshots/

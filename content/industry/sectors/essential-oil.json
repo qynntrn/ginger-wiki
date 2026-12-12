@@ -1,0 +1,47 @@
+{
+  "title": "Tinh dầu & Mỹ phẩm",
+  "iconKey": "flame",
+  "subtitle": "Chưng cất lôi cuốn hơi nước tinh dầu gừng, nghệ, riềng, ngải tiên",
+  "summary": "Tinh dầu chiết xuất từ thân rễ và hoa họ Gừng giàu zingiberene, ar-turmerone, 1,8-cineole và linalool, được sử dụng trong hương liệu tự nhiên, chăm sóc da và liệu pháp mùi hương.",
+  "imageUrl": "",
+  "seoDescription": "Chiết xuất tinh dầu và ứng dụng mỹ phẩm từ các loài Zingiberaceae.",
+  "processSteps": [
+    {
+      "title": "1. Xử lý nguyên liệu",
+      "body": "Nghiền hoặc thái lát thân rễ/hoa tươi để tăng hiệu suất giải phóng túi tinh dầu."
+    },
+    {
+      "title": "2. Chưng cất / trích ly CO2",
+      "body": "Chưng cất lôi cuốn hơi nước hoặc trích ly CO2 siêu tới hạn thu tinh dầu tinh khiết."
+    },
+    {
+      "title": "3. Kiểm định GC-MS",
+      "body": "Phân tích thành phần hóa học và chỉ tiêu an toàn da liễu trước khi phối trộn."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Hàm lượng tinh dầu thân rễ khô",
+      "value": "1–4%",
+      "note": "Ước tính tham khảo tùy loài và vùng trồng."
+    }
+  ],
+  "standards": [
+    "ISO 16928 (Ginger oil)",
+    "IFRA"
+  ],
+  "featuredSpecies": [
+    "zingiber-officinale",
+    "curcuma-longa",
+    "hedychium-coronarium",
+    "zingiber-zerumbet",
+    "alpinia-galanga",
+    "alpinia-zerumbet"
+  ],
+  "sources": [
+    {
+      "label": "ISO 16928 — Essential oil of ginger",
+      "url": "https://www.iso.org/standard/57941.html"
+    }
+  ]
+}

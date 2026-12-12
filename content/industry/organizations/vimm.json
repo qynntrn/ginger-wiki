@@ -1,0 +1,12 @@
+{
+  "name": "Viện Dược liệu (NIMM)",
+  "type": "research",
+  "sectorSlugs": [
+    "medicine",
+    "essential-oil"
+  ],
+  "country": "Việt Nam",
+  "website": "https://vienduoclieu.org.vn/",
+  "summary": "Đơn vị nghiên cứu, bảo tồn nguồn gen và tiêu chuẩn hóa cây thuốc Việt Nam, trong đó có nhiều loài họ Gừng.",
+  "verified": true
+}

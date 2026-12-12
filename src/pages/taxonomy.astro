@@ -1,0 +1,366 @@
+---
+// Taxonomy browser — Họ Gừng (Zingiberaceae › chi).
+// Hierarchy + descriptions come from content/taxa (CMS); species/genus counts
+// are derived from species frontmatter — see README "Taxonomy data contract".
+// Core logic lives in src/lib/taxonomy-map.mjs (shared with verify:taxonomy).
+import PageShell from '../layouts/PageShell.astro';
+import { loadGingerTaxonomy, type TaxonNode } from '../lib/taxonomy';
+import { displayName } from '../lib/groups.mjs';
+import { TreeDeciduous, ChevronRight, Info, Search, Share2, BookOpen } from '@lucide/astro';
+
+const { root, stats, unplaced, virtualGenera } = await loadGingerTaxonomy();
+
+const rankLabel: Record<string, string> = {
+	family: 'Họ',
+	subfamily: 'Phân họ',
+	tribe: 'Tông',
+	subtribe: 'Phân tông',
+	genus: 'Chi',
+};
+
+const tribes = [root];
+const statCards = [
+	{ value: stats.species, label: 'Loài họ Gừng' },
+	{ value: stats.genera, label: 'Chi trong CSDL' },
+	{ value: stats.placed, label: 'Đã phân loại' },
+	{ value: unplaced.length, label: 'Chưa xếp chi' },
+];
+
+interface GenusGroup {
+	key: string;
+	name: string | null;
+	descriptionVi: string | null;
+	count: number;
+	genera: TaxonNode[];
+}
+
+// Subtribes first, then any genus attached straight to the tribe (defensive —
+// a CMS edit could skip a subtribe level).
+const groupsOf = (node: TaxonNode): GenusGroup[] => {
+	const subs = node.children.filter((c) => c.rank === 'subtribe');
+	const loose = node.children.filter((c) => c.rank === 'genus');
+	const groups: GenusGroup[] = subs.map((s) => ({
+		key: s.name,
+		name: s.name,
+		descriptionVi: s.descriptionVi,
+		count: s.speciesCount,
+		genera: s.children.filter((g) => g.rank === 'genus'),
+	}));
+	if (loose.length) {
+		groups.push({
+			key: `${node.name}-direct`,
+			name: null,
+			descriptionVi: null,
+			count: loose.reduce((n, g) => n + g.speciesCount, 0),
+			genera: loose,
+		});
+	}
+	return groups;
+};
+
+const searchText = (s: { name: string; latin: string | null; commonNameVi: string | null }) =>
+	`${s.name} ${s.latin || ''} ${s.commonNameVi || ''}`.toLowerCase();
+---
+
+<PageShell activePath="/taxonomy">
+	<main class="bg-stone-50 pt-24 pb-20">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<div class="mb-10 max-w-4xl">
+				<h1 class="mb-6 text-5xl font-black text-stone-900">Cây phân loại học</h1>
+				<p class="text-xl leading-relaxed text-stone-600">
+					Hệ thống phân loại họ Gừng (Zingiberaceae) theo các chi và loài trong cơ sở dữ liệu GingerWiki. Số loài tính trực tiếp từ dữ liệu.
+				</p>
+			</div>
+
+			{
+				(unplaced.length > 0 || virtualGenera.length > 0) && (
+					<div class="mb-8 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+						{unplaced.length > 0 && <p>Chi chưa có node phân loại: {unplaced.join(', ')}</p>}
+						{virtualGenera.length > 0 && <p>Chi hiển thị từ bảng ánh xạ (chưa có node trong CMS): {virtualGenera.join(', ')}</p>}
+					</div>
+				)
+			}
+
+			<div class="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+				{
+					statCards.map((s) => (
+						<div class="rounded-2xl border border-stone-200 bg-white p-5 text-center shadow-sm">
+							<p class="text-3xl font-black text-stone-900">{s.value}</p>
+							<p class="mt-1 text-xs font-bold text-stone-400">{s.label}</p>
+						</div>
+					))
+				}
+			</div>
+
+			<div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+				<!-- Tree -->
+				<div class="min-w-0 space-y-8 lg:col-span-8">
+					{
+						root && (
+							<div class="group relative overflow-hidden rounded-[2.5rem] bg-emerald-900 p-10 text-white shadow-2xl">
+								<div class="relative z-10">
+									<div class="mb-6 flex items-center gap-4">
+										<div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 backdrop-blur-md">
+											<TreeDeciduous size={32} class="text-emerald-400" />
+										</div>
+										<div>
+											<p class="flex items-center gap-2 text-xs font-bold text-emerald-400">
+												Bộ Zingiberales <ChevronRight size={12} /> {rankLabel[root.rank]}
+											</p>
+											<h2 class="text-4xl font-black">{root.name}</h2>
+										</div>
+									</div>
+									<p class="max-w-xl text-lg text-emerald-100/80">{root.descriptionVi}</p>
+									<div class="mt-6 flex flex-wrap gap-2 text-sm font-bold">
+										<span class="rounded-full bg-white/10 px-4 py-1.5">{stats.species} loài</span>
+										<span class="rounded-full bg-white/10 px-4 py-1.5">{stats.genera} chi</span>
+									</div>
+								</div>
+							</div>
+						)
+					}
+
+					<!-- Search + tribe filter -->
+					<div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+						<label class="relative block" for="taxon-search">
+							<span class="sr-only">Tìm chi hoặc loài</span>
+							<Search size={18} class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-stone-400" />
+							<input
+								id="taxon-search"
+								type="search"
+								placeholder="Tìm chi hoặc loài (Zingiber, Curcuma, nghệ, riềng…)"
+								class="h-12 w-full rounded-xl border border-stone-200 bg-stone-50 pr-4 pl-11 text-sm text-stone-900 transition placeholder:text-stone-400 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-400/40 focus:outline-none"
+							/>
+						</label>
+						<div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Lọc theo nhóm">
+							<button
+								type="button"
+								data-tribe-chip="all"
+								aria-pressed="true"
+								class="tribe-chip rounded-full border border-emerald-600 bg-emerald-600 px-4 py-1.5 text-sm font-bold text-white transition"
+							>
+								Tất cả
+							</button>
+							{
+								tribes.map((t) => (
+									<button
+										type="button"
+										data-tribe-chip={t.name.toLowerCase()}
+										aria-pressed="false"
+										class="tribe-chip rounded-full border border-stone-200 bg-white px-4 py-1.5 text-sm font-bold text-stone-600 transition hover:border-emerald-300"
+									>
+										{t.name}
+										<span class="ml-1.5 text-xs font-medium text-stone-400">{t.speciesCount}</span>
+									</button>
+								))
+							}
+						</div>
+					</div>
+
+					<p id="taxon-empty" class="hidden rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-8 text-center text-sm text-stone-500">
+						Không tìm thấy chi hoặc loài nào khớp.
+					</p>
+
+					<!-- Tribes -->
+					{
+						tribes.map((tribe) => (
+							<section
+								class="tribe-block scroll-mt-24 rounded-3xl border border-stone-200 bg-white p-6 sm:p-8"
+								data-tribe={tribe.name.toLowerCase()}
+								id="gung"
+							>
+								<header class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+									<div>
+										<p class="text-xs font-bold text-stone-400">{rankLabel[tribe.rank || ''] || tribe.rank}</p>
+										<h3 class="text-2xl font-black text-stone-900">{tribe.name}</h3>
+									</div>
+									<span class="self-start rounded-full bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 sm:self-auto">
+										{tribe.speciesCount} loài
+									</span>
+								</header>
+
+								{tribe.descriptionVi && <p class="mb-6 text-sm leading-relaxed text-stone-600">{tribe.descriptionVi}</p>}
+								{tribe.children.length === 0 && <p class="text-sm text-stone-400">Chưa có loài trong database.</p>}
+
+								<div class="space-y-4">
+									{groupsOf(tribe).map((group) => (
+										<div class="subtribe-block rounded-2xl border border-stone-100 bg-stone-50 p-4">
+											{group.name && (
+												<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+													<h4 class="text-sm font-black tracking-wide text-stone-700">{group.name}</h4>
+													<span class="text-xs font-bold text-stone-400">
+														{rankLabel.subtribe} · {group.count} loài
+													</span>
+												</div>
+											)}
+											{group.descriptionVi && <p class="mb-3 text-xs leading-relaxed text-stone-500">{group.descriptionVi}</p>}
+											<div class="space-y-2">
+												{group.genera.map((g) => (
+													<details class="genus-block group overflow-hidden rounded-xl border border-stone-200 bg-white" data-genus={g.name.toLowerCase()}>
+														<summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 select-none hover:bg-stone-50">
+															<span class="flex min-w-0 items-center gap-2">
+																<ChevronRight size={14} class="shrink-0 text-stone-400 transition-transform group-open:rotate-90" />
+																<span class="truncate font-serif text-base font-bold text-stone-900 italic">{g.name}</span>
+																<a href={`/genus/${g.name.toLowerCase()}`} class="shrink-0 text-sm text-emerald-700 hover:underline">Trang chi</a>
+															</span>
+															<span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{g.speciesCount} loài</span>
+														</summary>
+														{g.descriptionVi && <p class="border-t border-stone-100 px-4 py-3 text-xs leading-relaxed text-stone-500">{g.descriptionVi}</p>}
+														<ul class="divide-y divide-stone-100 border-t border-stone-100">
+															{g.species.map((sp) => (
+																<li data-species={searchText(sp)}>
+																	<a
+																		href={`/species/${sp.slug}`}
+																		class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 transition hover:bg-emerald-50"
+																	>
+																		<span class="font-medium text-stone-800">{displayName(sp).title}</span>
+																		{displayName(sp).scientific && <span class="min-w-0 truncate font-serif text-sm text-stone-500 italic">{displayName(sp).scientific}</span>}
+																		{sp.verified && (
+																			<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">Đã xác thực</span>
+																		)}
+																	</a>
+																</li>
+															))}
+															{g.species.length === 0 && <li class="px-4 py-3 text-sm text-stone-400">Chưa có loài trong database.</li>}
+														</ul>
+													</details>
+												))}
+											</div>
+										</div>
+									))}
+								</div>
+							</section>
+						))
+					}
+				</div>
+
+				<!-- Sidebar -->
+				<aside class="min-w-0 space-y-6 lg:col-span-4">
+					<div class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
+						<h3 class="mb-6 flex items-center gap-2 text-lg font-bold text-stone-900">
+							<Info size={20} class="text-emerald-600" />
+							Phạm vi & nguồn dữ liệu
+						</h3>
+						<ul class="space-y-4 text-sm leading-relaxed text-stone-600">
+							<li>Phạm vi: họ <b>Zingiberaceae</b> (họ Gừng) — {stats.species} loài thuộc {stats.genera} chi trong database.</li>
+							<li>Thứ bậc phân loại lấy từ collection <b>taxa</b>, chỉnh sửa qua admin CMS.</li>
+							<li>Số đếm loài tính trực tiếp từ frontmatter của từng file loài.</li>
+							<li>Các chi hiện hiển thị trực tiếp dưới họ Zingiberaceae; có thể bổ sung phân họ/tông qua CMS khi chuẩn hóa xong.</li>
+						</ul>
+						<div class="mt-6 flex flex-wrap gap-3 border-t border-stone-100 pt-6">
+							<a href="/explorer" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100">
+								Khám phá loài
+							</a>
+							<a href="/research" class="flex items-center gap-1.5 rounded-xl border border-stone-200 px-4 py-2 text-sm font-bold text-stone-600 transition hover:bg-stone-50">
+								<BookOpen size={14} /> Nghiên cứu
+							</a>
+						</div>
+					</div>
+
+					<div class="group relative overflow-hidden rounded-3xl bg-emerald-900 p-8 text-white">
+						<h4 class="relative z-10 mb-4 text-xl font-bold">Tra cứu chi tiết</h4>
+						<p class="relative z-10 mb-6 text-sm leading-relaxed text-emerald-100/80">
+							Lọc theo nhóm, kích thước, công dụng và khu vực.
+						</p>
+						<a
+							href="/explorer"
+							class="relative z-10 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-black text-emerald-900 transition hover:bg-emerald-50"
+						>
+							<Share2 size={16} /> Mở trang tra cứu
+						</a>
+					</div>
+				</aside>
+			</div>
+		</div>
+	</main>
+</PageShell>
+
+<style>
+	summary::-webkit-details-marker {
+		display: none;
+	}
+</style>
+
+<script>
+	const input = document.getElementById('taxon-search') as HTMLInputElement | null;
+	const empty = document.getElementById('taxon-empty');
+	const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tribe-chip]'));
+
+	const setChip = (el: HTMLButtonElement, on: boolean) => {
+		el.classList.toggle('bg-emerald-600', on);
+		el.classList.toggle('text-white', on);
+		el.classList.toggle('border-emerald-600', on);
+		el.classList.toggle('bg-white', !on);
+		el.classList.toggle('text-stone-600', !on);
+		el.classList.toggle('border-stone-200', !on);
+		el.setAttribute('aria-pressed', String(on));
+	};
+
+	const params = new URLSearchParams(location.search);
+	let tribe = chips.some((c) => c.dataset.tribeChip === params.get('tribe')) ? params.get('tribe')! : 'all';
+	if (input && params.get('q')) input.value = params.get('q')!;
+
+	function syncUrl() {
+		const p = new URLSearchParams();
+		const q = (input?.value || '').trim();
+		if (q) p.set('q', q);
+		if (tribe !== 'all') p.set('tribe', tribe);
+		const qs = p.toString();
+		history.replaceState(null, '', (qs ? `${location.pathname}?${qs}` : location.pathname) + location.hash);
+	}
+
+	function apply() {
+		const q = (input?.value || '').trim().toLowerCase();
+		let visibleBlocks = 0;
+
+		document.querySelectorAll<HTMLElement>('.tribe-block').forEach((block) => {
+			const tribeOk = tribe === 'all' || block.dataset.tribe === tribe;
+			let visibleGenera = 0;
+
+			block.querySelectorAll<HTMLElement>('.genus-block').forEach((genus) => {
+				const nameMatch = !q || (genus.dataset.genus || '').includes(q);
+				let visibleRows = 0;
+				genus.querySelectorAll<HTMLElement>('[data-species]').forEach((row) => {
+					const match = !q || nameMatch || (row.dataset.species || '').includes(q);
+					row.classList.toggle('hidden', !match);
+					if (match) visibleRows++;
+				});
+				const show = tribeOk && (!q || nameMatch || visibleRows > 0);
+				genus.classList.toggle('hidden', !show);
+				if (show) {
+					visibleGenera++;
+					if (q) genus.setAttribute('open', '');
+				}
+			});
+
+			block.querySelectorAll<HTMLElement>('.subtribe-block').forEach((sub) => {
+				const hasVisible = Array.from(sub.querySelectorAll('.genus-block')).some(
+					(g) => !g.classList.contains('hidden'),
+				);
+				const hide = q ? !hasVisible : false;
+				sub.classList.toggle('hidden', hide);
+				if (q && hasVisible) sub.setAttribute('open', '');
+			});
+
+			const showBlock = tribeOk && (!q || visibleGenera > 0);
+			block.classList.toggle('hidden', !showBlock);
+			if (showBlock) visibleBlocks++;
+		});
+
+		empty?.classList.toggle('hidden', visibleBlocks > 0);
+		syncUrl();
+	}
+
+	input?.addEventListener('input', apply);
+
+	chips.forEach((chip) => {
+		chip.addEventListener('click', () => {
+			tribe = chip.dataset.tribeChip || 'all';
+			chips.forEach((c) => setChip(c, c === chip));
+			apply();
+		});
+	});
+
+	chips.forEach((c) => setChip(c, (c.dataset.tribeChip || 'all') === tribe));
+	if (params.has('q') || params.has('tribe')) apply();
+</script>

@@ -1,0 +1,20 @@
+{
+  "name": "Gừng sấy lát & Trà gừng hòa tan",
+  "sectorSlugs": [
+    "food",
+    "medicine"
+  ],
+  "form": "Lát sấy / gói hòa tan",
+  "description": "Chế biến từ thân rễ Zingiber officinale tươi, giữ hương cay ấm đặc trưng của gingerol.",
+  "imageUrl": "",
+  "regions": [
+    "Việt Nam",
+    "Nhật Bản",
+    "Châu Âu"
+  ],
+  "standards": [
+    "HACCP",
+    "VietGAP"
+  ],
+  "externalUrl": ""
+}

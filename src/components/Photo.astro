@@ -1,0 +1,14 @@
+---
+// Bamboo-pattern photo placeholder, redesigned with the template's aspect
+// ratios and rounded corners. tone comes from the CMS photoTone field.
+interface Props {
+  tone?: 'green' | 'dark' | 'yellow' | string | null;
+  glyph?: string | null;
+  src?: string | null;
+  class?: string;
+}
+const { tone = 'green', glyph = '🎋', src = null, className } = Astro.props as any;
+const cls = `photo ${tone === 'dark' ? 'dark' : ''} ${tone === 'yellow' ? 'yellow' : ''} ${className || ''}`.trim();
+---
+
+{src ? <div class={cls} style={`background-image:url(${src})`} /> : <div class={cls} aria-hidden="true">{glyph}</div>}

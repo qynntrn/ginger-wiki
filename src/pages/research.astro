@@ -1,0 +1,171 @@
+---
+// Research page — GingerWiki academic archive (no CMS collection yet).
+import PageShell from '../layouts/PageShell.astro';
+import { Microscope, FileText, Calendar, User, Tag, Download, ExternalLink, Share2 } from '@lucide/astro';
+
+const papers = [
+  {
+    id: 'res-1',
+    title: 'Đánh giá hàm lượng curcuminoid và tinh dầu trong các giống Curcuma longa tại Việt Nam',
+    abstract:
+      'Phân tích định lượng thành phần hóa thực vật thân rễ nghệ vàng theo vùng sinh thái, làm cơ sở tiêu chuẩn hóa nguồn dược liệu.',
+    authors: 'Nhóm nghiên cứu Dược liệu Zingiberaceae',
+    date: '2026-09-10',
+    journal: 'Journal of Medicinal Plants Research',
+    tags: ['Hóa thực vật', 'Curcuma', 'Dược liệu'],
+  },
+  {
+    id: 'res-2',
+    title: 'Đặc điểm hình thái và đa dạng di truyền các loài chi Alpinia và Zingiber ở khu vực nhiệt đới',
+    abstract:
+      'Tổng hợp dữ liệu hình thái thân rễ, cụm hoa và mã vạch DNA (ITS, matK) nhằm phân biệt các loài gần nhau trong họ Gừng.',
+    authors: 'Nhóm nghiên cứu Thực vật học Đông Nam Á',
+    date: '2026-05-18',
+    journal: 'Botanical Studies Asia',
+    tags: ['Phân loại học', 'DNA Barcode', 'Zingiberaceae'],
+  },
+  {
+    id: 'res-3',
+    title: 'Hoạt tính kháng viêm và chống oxy hóa của dịch chiết thân rễ Kaempferia parviflora và Zingiber zerumbet',
+    abstract:
+      'Khảo sát in vitro các hợp chất polymethoxyflavone và zerumbone từ nguồn thân rễ thu hái tại Việt Nam.',
+    authors: 'Nhóm nghiên cứu Dược lý thực nghiệm',
+    date: '2026-02-27',
+    journal: 'Phytochemistry Letters',
+    tags: ['Dược lý', 'Tinh dầu', 'Hoạt chất sinh học'],
+  },
+];
+
+const sorted = [...papers].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+const fmt = (d: string) =>
+  new Date(d).toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<PageShell activePath="/research">
+  <main class="bg-stone-50 pt-24 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">
+            <Microscope size={16} />
+            Nghiên cứu và lưu trữ học thuật
+          </div>
+          <h1 class="mb-6 text-5xl font-black text-stone-900">
+            Tiến phía trước <span class="text-blue-600">khoa học họ Gừng</span>
+          </h1>
+          <p class="text-xl leading-relaxed text-stone-600">
+            Tổng hợp các công bố về phân loại học, DNA barcode, hóa thực vật và dược lý của họ Gừng (Zingiberaceae) phục vụ học tập và nghiên cứu.
+          </p>
+        </div>
+        <div class="flex gap-4">
+          <a
+            href="/community"
+            class="flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3 font-bold text-white transition-all hover:bg-stone-800"
+          >
+            <FileText size={18} /> Gửi bài nghiên cứu
+          </a>
+          <a href="/taxonomy" class="rounded-xl border border-stone-200 bg-white px-6 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50">
+            Hệ thống phân loại
+          </a>
+        </div>
+      </div>
+
+      <!-- Featured banner -->
+      <div class="relative mb-20 h-[400px] overflow-hidden rounded-[3rem] border-8 border-white shadow-2xl">
+        <img
+          src="/images/bamboo_research_lab_1790067038548.jpg"
+          alt="Phòng nghiên cứu họ Gừng"
+          class="h-full w-full object-cover"
+        />
+        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-stone-900/80 via-transparent to-transparent p-12">
+          <div class="max-w-xl text-white">
+            <span class="mb-2 block text-xs font-black text-blue-400">Chủ đề tiêu biểu</span>
+            <h2 class="mb-4 text-3xl font-black">Cơ sở dữ liệu DNA Barcode họ Zingiberaceae</h2>
+            <p class="text-stone-300">
+              Chuẩn hóa dữ liệu giải trình tự vùng gen ITS, matK và rbcL giúp nhận diện chính xác các loài dược liệu thuộc họ Gừng.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Publications -->
+      <div class="space-y-8">
+        <h2 class="mb-8 flex items-center gap-3 text-2xl font-black text-stone-900">
+          Công bố mới nhất
+          <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-400">
+            {sorted.length} bài
+          </span>
+        </h2>
+
+        <div class="grid gap-6">
+          {
+            sorted.map((paper) => (
+              <div class="group rounded-3xl border border-stone-200 bg-white p-8 transition-all hover:border-blue-300 hover:shadow-xl">
+                <div class="flex flex-col gap-10 lg:flex-row">
+                  <div class="flex-1">
+                    <div class="mb-4 flex flex-wrap items-center gap-4">
+                      <span class="rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">
+                        {paper.journal}
+                      </span>
+                      <div class="flex items-center gap-2 text-xs font-bold text-stone-400">
+                        <Calendar size={14} />
+                        {fmt(paper.date)}
+                      </div>
+                    </div>
+
+                    <h3 class="mb-4 text-2xl font-black text-stone-900 transition-colors group-hover:text-blue-600">{paper.title}</h3>
+
+                    <p class="mb-6 line-clamp-2 text-sm leading-relaxed text-stone-500 italic">“{paper.abstract}”</p>
+
+                    <div class="flex flex-wrap items-center gap-6">
+                      <div class="flex items-center gap-2">
+                        <User size={16} class="text-stone-400" />
+                        <span class="text-xs font-bold text-stone-700">{paper.authors}</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <Tag size={16} class="text-stone-400" />
+                        <div class="flex gap-2">
+                          {paper.tags.map((tag) => (
+                            <span class="rounded-md bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-500">#{tag}</span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex shrink-0 justify-center gap-3 lg:flex-col">
+                    <button class="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500">
+                      <Download size={18} /> PDF
+                    </button>
+                    <button class="flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-6 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50">
+                      <ExternalLink size={18} /> DOI
+                    </button>
+                    <button class="flex items-center justify-center rounded-xl border border-stone-200 bg-white p-3 text-stone-400 transition-all hover:text-stone-900">
+                      <Share2 size={18} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Research network -->
+      <div class="mt-24 rounded-[3rem] bg-stone-900 p-12 text-center">
+        <h2 class="mb-6 text-3xl font-black text-white">Mạng lưới nghiên cứu</h2>
+        <p class="mx-auto mb-10 max-w-2xl leading-relaxed text-stone-400">
+          Chúng tôi kết nối các phòng thí nghiệm và viện nghiên cứu thực vật để chuẩn hóa dữ liệu hình thái, dược liệu và hệ thống phân loại họ Gừng.
+        </p>
+        <div class="flex flex-wrap justify-center gap-12 opacity-50 grayscale transition-all duration-700 hover:grayscale-0">
+          {
+            ['Viện Thực vật học Á châu', 'Phòng Hóa thực vật', 'ĐH Nông lâm TP.HCM', 'Mạng lưới Zingiberaceae'].map((name) => (
+              <span class="text-sm font-black text-white">{name}</span>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </main>
+</PageShell>
