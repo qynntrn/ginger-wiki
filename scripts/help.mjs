@@ -24,6 +24,7 @@ const lines = [
 	'  Order: fetch sources -> extract/write -> (review) -> build. Output .data/sources, .data/sections are gitignored.',
 	'  fetch-sources      Cache literature per species.      --list <file> | --names "A,B" | --all [--only <id>] [--force] [--delay ms]',
 	'  fetch-sources:all  Fetch sources for all content/species.',
+	'  fetch-research     Sync Open Access Zingiberaceae papers from Europe PMC -> content/research/.',
 	'  extract-sections   Gemini extract + splice MDX body.  --list <file> | --names "A,B" --write [--sections "H1,H2"] [--concurrency N] [--force] [--model]',
 	'',
 	'Typical flows',

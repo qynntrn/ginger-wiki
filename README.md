@@ -275,6 +275,7 @@ Plan + source matrix: `docs/.plan/seven-sections.md`.
 
 ### Other scripts
 
+- `fetch-research.mjs` — daily Europe PMC Open Access paper crawler for `Zingiberaceae` (`bun run fetch-research`, automated at 08:00 GMT+7 via `.github/workflows/daily-research.yml`, writes `content/research/*.json`)
 - `merge-crawl-data.mjs` — merge crawler output into CMS frontmatter (missing fields only)
 - `enrich-species-use-cards.mjs` — hand-curated `applicationTags` + `useCards` map for industry sectors (dry-run default, `--write` to apply)
 - `verify-crawl.mjs` — completeness check + targeted recrawl fix pass (`bun run verify`)
@@ -312,6 +313,7 @@ Plan + source matrix: `docs/.plan/seven-sections.md`.
 | `industryOrganization` | `content/industry/organizations/*.json` | Companies, brands, certifiers and research partners |
 | `industryProject` | `content/industry/projects/*.json` | Projects, pilots and investment cases |
 | `industryReport` | `content/industry/reports/*.json` | Market/technical reports and analyses |
+| `researchPaper` | `content/research/*.json` | Open Access Zingiberaceae papers synced from Europe PMC (DOI, PDF, topics, genera) |
 | `global` | `content/global/index.json` | Site title, tagline, hero, stats, nav |
 
 ### Taxonomy data contract
@@ -422,6 +424,9 @@ Source-of-truth split for `/map` (plan: `docs/.plan/map.md`):
   calculator (vanilla-JS island)
 - `/industry/[slug]` — sector detail: value chain, market stats, products,
   partners, projects, reports and matching species
+- `/research` — Open Access Zingiberaceae research archive (Europe PMC daily
+  sync at 08:00 GMT+7): topic & genus filters, search, working PDF/DOI links,
+  share modal with copy, under-development submission notice
 
 ## Troubleshooting
 

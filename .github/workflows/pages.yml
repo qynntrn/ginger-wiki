@@ -5,6 +5,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
+  workflow_run:
+    workflows: ["Daily Research Sync"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -18,20 +21,43 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.gate.outputs.should_deploy }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Skip redundant build if daily sync had no new papers
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ] && [ "$(git rev-parse HEAD)" = "${{ github.event.workflow_run.head_sha }}" ]; then
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Daily Research Sync committed no new papers — skipping deploy."
+          else
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: oven-sh/setup-bun@v2
+        if: steps.gate.outputs.should_deploy == 'true'
       - run: bun install
+        if: steps.gate.outputs.should_deploy == 'true'
       - run: bun run test
+        if: steps.gate.outputs.should_deploy == 'true'
       - run: bun run check
+        if: steps.gate.outputs.should_deploy == 'true'
       - run: bun run build
+        if: steps.gate.outputs.should_deploy == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.should_deploy == 'true'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

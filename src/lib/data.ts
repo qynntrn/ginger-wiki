@@ -192,6 +192,31 @@ export const fetchIndustryOrganizations = () => listIndustryOrganizations();
 export const fetchIndustryProjects = () => listIndustryProjects();
 export const fetchIndustryReports = () => listIndustryReports();
 
+// -- Research archive (/research) ----------------------------------------------
+export type CmsResearchPaper = {
+	title?: string | null;
+	abstract?: string | null;
+	authors?: string | null;
+	publishedAt?: string | null;
+	journal?: string | null;
+	doi?: string | null;
+	doiUrl?: string | null;
+	pdfUrl?: string | null;
+	sourceUrl?: string | null;
+	pmcid?: string | null;
+	pmid?: string | null;
+	topics?: string[] | null;
+	genera?: string[] | null;
+	source?: string | null;
+	fetchedAt?: string | null;
+	_sys?: { filename?: string | null } | null;
+};
+
+export async function listResearchPapers(): Promise<CmsResearchPaper[]> {
+	const rows = (await listAll('research')) as CmsResearchPaper[];
+	return rows.sort((a, b) => String(b.publishedAt ?? '').localeCompare(String(a.publishedAt ?? '')));
+}
+
 /** @deprecated economySector was renamed industrySector; use listIndustrySectors. */
 export const fetchEconomy = async () => await listIndustrySectors();
 

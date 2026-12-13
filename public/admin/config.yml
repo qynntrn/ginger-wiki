@@ -243,6 +243,32 @@ collections:
       - { name: keyFindings, label: Key findings, widget: list, required: false }
       - { name: sourceUrl, label: Source URL, widget: string, required: false }
 
+  - name: researchPaper
+    label: Research papers
+    folder: content/research
+    extension: json
+    format: json
+    create: true
+    identifier_field: title
+    slug: "{{publishedAt}}-{{pmcid}}"
+    summary: "{{publishedAt}} — {{title}}"
+    fields:
+      - { name: title, label: Title (EN), widget: string }
+      - { name: abstract, label: Abstract (EN), widget: text }
+      - { name: authors, label: Authors, widget: string }
+      - { name: publishedAt, label: Published date (YYYY-MM-DD), widget: string }
+      - { name: journal, label: Journal, widget: string }
+      - { name: doi, label: DOI, widget: string }
+      - { name: doiUrl, label: DOI URL, widget: string }
+      - { name: pdfUrl, label: Open Access PDF URL, widget: string }
+      - { name: sourceUrl, label: Original paper URL, widget: string }
+      - { name: pmcid, label: PMCID, widget: string, required: false }
+      - { name: pmid, label: PMID, widget: string, required: false }
+      - { name: topics, label: Research topics, widget: select, multiple: true, options: [taxonomy, dna-barcode, phytochemistry, pharmacology, ecology] }
+      - { name: genera, label: Genera, widget: select, multiple: true, options: [Zingiber, Alpinia, Curcuma, Kaempferia, Etlingera, Hedychium, Zingiberaceae] }
+      - { name: source, label: Source database, widget: string, default: Europe PMC }
+      - { name: fetchedAt, label: Fetched date (YYYY-MM-DD), widget: string }
+
   - name: global
     label: Global
     files:

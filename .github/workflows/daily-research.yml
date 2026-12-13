@@ -1,0 +1,54 @@
+# Daily Open Access Zingiberaceae paper sync from Europe PMC.
+# Runs at 01:00 UTC = 08:00 GMT+7 every day (and supports manual dispatch).
+name: Daily Research Sync
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-research
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install
+
+      - name: Fetch new Open Access papers from Europe PMC
+        run: bun run fetch-research -- --days 14 --limit 5
+
+      - name: Check for new paper files
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain content/research)" ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "No new papers found — skipping commit."
+          fi
+
+      - name: Validate CMS schema and research tripwires
+        if: steps.changes.outputs.has_changes == 'true'
+        run: bun run test
+
+      - name: Commit and push new papers
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/research
+          TODAY=$(date -u +%Y-%m-%d)
+          git commit -m "chore(research): daily Europe PMC sync ($TODAY)"
+          git push origin master

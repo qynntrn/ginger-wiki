@@ -26,6 +26,7 @@
 		"verify:taxonomy": "bun scripts/verify-taxonomy.mjs",
 		"fetch-sources": "bun scripts/fetch-sources.mjs",
 		"fetch-sources:all": "bun scripts/fetch-sources.mjs --all",
+		"fetch-research": "bun scripts/fetch-research.mjs",
 		"extract-sections": "bun scripts/extract-sections.mjs",
 		"help": "bun scripts/help.mjs"
   },

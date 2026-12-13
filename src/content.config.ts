@@ -23,4 +23,5 @@ export const collections = {
 	industryOrganizations: fromFolder('industry/organizations', 'json'),
 	industryProjects: fromFolder('industry/projects', 'json'),
 	industryReports: fromFolder('industry/reports', 'json'),
+	research: fromFolder('research', 'json'),
 };
