@@ -400,6 +400,16 @@ Source-of-truth split for `/map` (plan: `docs/.plan/map.md`):
 - Verification gate: `bun tests/map.test.mjs` — projection bounds,
   province normalisation, dataset↔slug join floor, region pin coverage.
 
+### Community submission contract
+
+`/community` is a 3-step wizard for proposing new `Zingiberaceae` species/cultivars:
+
+- **Flow**: Browser compresses/validates image + fields → `POST /api/community/submit` handled by `server.mjs` (`src/lib/community-api.mjs`) → server uploads photo to Cloudflare R2 (`community/<slug>-<ts>.<ext>`) via AWS SigV4 using `.env` R2 keys → server creates branch `community/<slug>-<ts>`, commits `content/species/<slug>.mdx` (`verified: false`), and opens a GitHub Pull Request into `master`.
+- **Schema & taxonomy safety**: `src/lib/community-submission.mjs` enforces `family: Zingiberaceae`, restricts `genus` to valid `content/taxa/` genera, emits strict YAML matching `public/admin/config.yml`, and escapes raw `<`/`{`/`}` in MDX bodies.
+- **Admin review**: GitHub Actions (`.github/workflows/pr-check.yml`) validates every PR (`bun run test && bun run check && bun run build`). Merging the PR publishes the new species.
+- **Env config**: Uses the existing R2 keys (`R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `IMAGE_CDN_BASE_URL`) plus `GITHUB_TOKEN` (fine-grained PAT with `Contents` + `Pull requests` read/write) in `.env`.
+- **Verification gate**: `bun tests/community.test.mjs` — slugification, validation, strict YAML + `config.yml` compliance, MDX escaping.
+
 ## Pages
 
 - `/` — hero, topic cards, featured species, map + stats, explorer teaser
@@ -418,7 +428,7 @@ Source-of-truth split for `/map` (plan: `docs/.plan/map.md`):
   (habitat / climate / origins), region filters, interactive pins →
   species/explorer, regional stats, deep links `?layer=&view=&region=`
 - `/gallery` — visual database
-- `/community` — contributions
+- `/community` — 3-step wizard to submit new ginger/galangal species (R2 image upload + GitHub PR review via Cloudflare Worker)
 - `/industry` — industry hub: sectors, products, organizations, projects,
   reports with search/filter/deep links, species recommender and ROI
   calculator (vanilla-JS island)

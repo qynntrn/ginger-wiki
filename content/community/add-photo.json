@@ -1,5 +1,5 @@
 {
-  "title": "📷 Thêm ảnh",
-  "icon": "📷",
-  "body": "Ảnh thân rễ, thân giả, lá, cụm hoa, quả và sinh cảnh."
+  "title": "🌱 Đóng góp giống gừng – riềng mới",
+  "icon": "🌱",
+  "body": "Gửi thông tin loài kèm ảnh chụp thực tế. Ảnh được lưu trên Cloudflare R2 và dữ liệu sẽ được mở Pull Request chờ quản trị viên duyệt trước khi xuất bản."
 }

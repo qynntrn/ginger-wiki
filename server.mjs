@@ -9,8 +9,12 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEnv, handleCommunitySubmit } from './src/lib/community-api.mjs';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
+const PROJECT_ROOT = path.dirname(fileURLToPath(import.meta.url));
+loadEnv(PROJECT_ROOT);
+
+const ROOT = path.join(PROJECT_ROOT, 'dist');
 const PORT = Number(process.env.PORT || 34300);
 const HOST = process.env.HOST || '0.0.0.0';
 
@@ -59,11 +63,18 @@ function _send(res, status, file) {
 }
 
 createServer(async (req, res) => {
+	const { pathname } = new URL(req.url, 'http://localhost');
+	if (pathname === '/api/community/submit') {
+		if (req.method !== 'POST') {
+			res.writeHead(405, { Allow: 'POST' }).end();
+			return;
+		}
+		return handleCommunitySubmit(req, res);
+	}
 	if (req.method !== 'GET' && req.method !== 'HEAD') {
 		res.writeHead(405, { Allow: 'GET, HEAD' }).end();
 		return;
 	}
-	const { pathname } = new URL(req.url, 'http://localhost');
 	const file = await _resolveFile(pathname);
 	if (file) return _send(res, 200, file);
 	const notFound = path.join(ROOT, '404.html');

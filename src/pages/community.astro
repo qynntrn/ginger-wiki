@@ -1,46 +1,542 @@
 ---
-// Community page rebuilt in the new template design.
+// Community page — 3-step wizard (Mẫu 2) for submitting new ginger/galangal species.
+// Images upload to Cloudflare R2 via Cloudflare Worker; submissions open a GitHub PR for review.
 import PageShell from '../layouts/PageShell.astro';
-import { fetchCommunity } from '../lib/data';
-import { Info } from '@lucide/astro';
+import {
+	VALID_GENERA,
+	VALID_SIZES,
+	VALID_HABITS,
+	VALID_CLIMATES,
+	APPLICATION_OPTIONS,
+} from '../lib/community-submission.mjs';
+import {
+	Upload,
+	Image as ImageIcon,
+	ArrowLeft,
+	ArrowRight,
+	Send,
+	CheckCircle2,
+	AlertCircle,
+	ExternalLink,
+	RotateCcw,
+	Sprout,
+	ShieldCheck,
+} from '@lucide/astro';
 
-const notes = await fetchCommunity();
+const apiUrl = (import.meta.env.PUBLIC_COMMUNITY_API_URL || '/api/community/submit').trim();
+const months = Array.from({ length: 12 }, (_, i) => i + 1);
 ---
 
 <PageShell activePath="/community">
-  <main class="bg-stone-50 pt-24 pb-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mb-16 max-w-4xl">
-        <span class="mb-4 block text-xs font-bold text-emerald-600">Cộng đồng</span>
-        <h1 class="mb-6 text-5xl font-black text-stone-900">Cùng nhau xây dựng dữ liệu họ Gừng</h1>
-        <p class="text-xl leading-relaxed text-stone-600">
-          Cách tham gia, đóng góp quan sát và nhận diện loài họ Gừng cùng cộng đồng nhà nghiên cứu và người yêu cây.
-        </p>
-      </div>
+	<main class="bg-stone-50 pt-24 pb-20">
+		<div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+			<!-- Header -->
+			<header class="mb-10 text-center">
+				<span class="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold tracking-wide text-emerald-800">
+					<Sprout size={14} aria-hidden="true" />
+					Cộng đồng GingerWiki
+				</span>
+				<h1 class="mb-4 text-4xl font-black text-stone-900 sm:text-5xl">
+					Đóng góp giống gừng – riềng mới
+				</h1>
+				<p class="mx-auto max-w-2xl text-lg leading-relaxed text-stone-600">
+					Bổ sung giống hoặc loài thuộc họ Gừng (<em>Zingiberaceae</em>) vào cơ sở dữ liệu mở. Ảnh được lưu trên Cloudflare R2 và dữ liệu sẽ được gửi qua Pull Request để quản trị viên duyệt trước khi xuất bản.
+				</p>
+			</header>
 
-      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {
-          notes.map((n: any) => (
-            <div class="group rounded-3xl border border-stone-200 bg-white p-8 shadow-sm transition-all hover:border-emerald-300 hover:shadow-xl">
-              <div class="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-2xl transition-colors group-hover:bg-emerald-600">
-                {n.icon}
-              </div>
-              <h3 class="mb-3 text-xl font-bold text-stone-900">{n.title}</h3>
-              <p class="text-sm leading-relaxed text-stone-600">{n.body}</p>
-            </div>
-          ))
-        }
-      </div>
+			<!-- Wizard root -->
+			<section
+				id="community-wizard"
+				data-api-url={apiUrl}
+				class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-10"
+			>
+				<!-- Stepper -->
+				<nav aria-label="Tiến trình đóng góp" class="mb-8">
+					<ol class="grid grid-cols-3 gap-2 sm:gap-4">
+						<li>
+							<button
+								type="button"
+								data-step-trigger="1"
+								aria-current="step"
+								class="flex w-full items-center gap-2.5 rounded-2xl border border-emerald-600 bg-emerald-50 px-3 py-3 text-left transition-colors sm:px-4"
+							>
+								<span data-step-badge="1" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">1</span>
+								<span class="min-w-0">
+									<span class="block text-xs font-semibold text-emerald-700">Bước 1</span>
+									<span class="block truncate text-xs font-bold text-stone-900 sm:text-sm">Ảnh & Tên loài</span>
+								</span>
+							</button>
+						</li>
+						<li>
+							<button
+								type="button"
+								data-step-trigger="2"
+								class="flex w-full items-center gap-2.5 rounded-2xl border border-stone-200 bg-stone-50 px-3 py-3 text-left transition-colors hover:border-stone-300 sm:px-4"
+							>
+								<span data-step-badge="2" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-200 text-xs font-bold text-stone-700">2</span>
+								<span class="min-w-0">
+									<span class="block text-xs font-semibold text-stone-500">Bước 2</span>
+									<span class="block truncate text-xs font-bold text-stone-700 sm:text-sm">Đặc điểm & Công dụng</span>
+								</span>
+							</button>
+						</li>
+						<li>
+							<button
+								type="button"
+								data-step-trigger="3"
+								class="flex w-full items-center gap-2.5 rounded-2xl border border-stone-200 bg-stone-50 px-3 py-3 text-left transition-colors hover:border-stone-300 sm:px-4"
+							>
+								<span data-step-badge="3" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-200 text-xs font-bold text-stone-700">3</span>
+								<span class="min-w-0">
+									<span class="block text-xs font-semibold text-stone-500">Bước 3</span>
+									<span class="block truncate text-xs font-bold text-stone-700 sm:text-sm">Xem trước & Gửi</span>
+								</span>
+							</button>
+						</li>
+					</ol>
+				</nav>
 
-      <div class="mt-16 rounded-2xl border border-emerald-100 bg-emerald-50 p-6">
-        <div class="flex items-start gap-3">
-          <Info size={18} class="mt-0.5 shrink-0 text-emerald-600" />
-          <p class="text-sm leading-relaxed text-emerald-800">
-            💡 Gửi ảnh quan sát của bạn kèm vị trí và ngày chụp — cộng đồng sẽ hỗ trợ nhận diện loài. Các bản ghi được xác thực
-            sẽ hiển thị trên bản đồ phân bố.
-          </p>
-        </div>
-      </div>
-    </div>
-  </main>
+				<!-- Global error banner -->
+				<div
+					id="wizard-error"
+					role="alert"
+					aria-live="polite"
+					class="mb-6 hidden items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+				>
+					<AlertCircle size={18} class="mt-0.5 shrink-0 text-red-600" aria-hidden="true" />
+					<p id="wizard-error-text"></p>
+				</div>
+
+				<form id="community-form" novalidate>
+					<!-- Honeypot anti-spam -->
+					<div class="hidden" aria-hidden="true">
+						<label for="field-website">Website</label>
+						<input id="field-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+					</div>
+
+					<!-- STEP 1: Photo & Identity -->
+					<div data-step-panel="1" class="space-y-6">
+						<div>
+							<label for="field-photo" class="mb-2 block text-sm font-bold text-stone-800">
+								Ảnh đại diện loài <span class="text-red-600">*</span>
+							</label>
+							<div
+								id="photo-dropzone"
+								class="relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 p-6 text-center transition-colors hover:border-emerald-400 hover:bg-emerald-50"
+							>
+								<input
+									id="field-photo"
+									name="photo"
+									type="file"
+									accept="image/jpeg,image/png,image/webp"
+									class="sr-only"
+								/>
+								<div id="photo-placeholder" class="flex flex-col items-center">
+									<div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+										<Upload size={22} aria-hidden="true" />
+									</div>
+									<p class="text-sm font-bold text-stone-800">Nhấn để chọn ảnh hoặc kéo thả vào đây</p>
+									<p class="mt-1 text-xs text-stone-500">Hỗ trợ JPG, PNG, WebP (tối đa 5 MB). Ảnh sẽ tự tối ưu và lưu trên Cloudflare R2.</p>
+								</div>
+								<div id="photo-preview-wrap" class="hidden w-full">
+									<img
+										id="photo-preview-img"
+										src=""
+										alt="Ảnh xem trước"
+										class="mx-auto max-h-64 rounded-xl object-cover shadow-sm"
+									/>
+									<div class="mt-3 flex items-center justify-center gap-3 text-xs text-stone-600">
+										<span id="photo-file-meta" class="font-medium"></span>
+										<button
+											type="button"
+											id="photo-clear-btn"
+											class="font-bold text-red-600 underline hover:text-red-700"
+										>
+											Đổi ảnh khác
+										</button>
+									</div>
+								</div>
+							</div>
+							<p data-error-for="photo" class="mt-1.5 hidden text-xs font-semibold text-red-600"></p>
+						</div>
+
+						<div class="grid gap-5 sm:grid-cols-2">
+							<div>
+								<label for="field-commonNameVi" class="mb-1.5 block text-sm font-bold text-stone-800">
+									Tên tiếng Việt <span class="text-red-600">*</span>
+								</label>
+								<input
+									id="field-commonNameVi"
+									name="commonNameVi"
+									type="text"
+									required
+									placeholder="Ví dụ: Nghệ đỏ, Riềng nếp, Gừng gió..."
+									class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+								/>
+								<p data-error-for="commonNameVi" class="mt-1 hidden text-xs font-semibold text-red-600"></p>
+							</div>
+
+							<div>
+								<label for="field-name" class="mb-1.5 block text-sm font-bold text-stone-800">
+									Tên khoa học <span class="text-red-600">*</span>
+								</label>
+								<input
+									id="field-name"
+									name="name"
+									type="text"
+									required
+									placeholder="Ví dụ: Curcuma rubescens"
+									class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 font-serif text-sm italic text-stone-900 placeholder:not-italic placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+								/>
+								<p data-error-for="name" class="mt-1 hidden text-xs font-semibold text-red-600"></p>
+							</div>
+
+							<div>
+								<label for="field-genus" class="mb-1.5 block text-sm font-bold text-stone-800">
+									Chi (Genus) <span class="text-red-600">*</span>
+								</label>
+								<select
+									id="field-genus"
+									name="genus"
+									required
+									class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 focus:border-emerald-600 focus:outline-none"
+								>
+									<option value="">-- Chọn chi thuộc họ Gừng --</option>
+									{VALID_GENERA.map((g) => <option value={g}>{g}</option>)}
+								</select>
+								<p data-error-for="genus" class="mt-1 hidden text-xs font-semibold text-red-600"></p>
+							</div>
+
+							<div>
+								<label for="field-commonNameEn" class="mb-1.5 block text-sm font-bold text-stone-800">
+									Tên tiếng Anh <span class="font-normal text-stone-400">(tùy chọn)</span>
+								</label>
+								<input
+									id="field-commonNameEn"
+									name="commonNameEn"
+									type="text"
+									placeholder="Ví dụ: Red turmeric"
+									class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+								/>
+							</div>
+						</div>
+
+						<div>
+							<label for="field-imageCredit" class="mb-1.5 block text-sm font-bold text-stone-800">
+								Nguồn ảnh / Tác giả chụp <span class="font-normal text-stone-400">(tùy chọn)</span>
+							</label>
+							<input
+								id="field-imageCredit"
+								name="imageCredit"
+								type="text"
+								placeholder="Ví dụ: Ảnh chụp bởi Nguyễn Văn A (CC BY 4.0)"
+								class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+							/>
+						</div>
+					</div>
+
+					<!-- STEP 2: Traits & Uses -->
+					<div data-step-panel="2" class="hidden space-y-6">
+						<div class="grid gap-5 sm:grid-cols-2">
+							<div>
+								<label for="field-height" class="mb-1.5 block text-sm font-bold text-stone-800">
+									Chiều cao thân giả <span class="font-normal text-stone-400">(tùy chọn)</span>
+								</label>
+								<input
+									id="field-height"
+									name="height"
+									type="text"
+									placeholder="Ví dụ: 0.8–1.5 m"
+									class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+								/>
+							</div>
+
+							<div>
+								<label for="field-diameter" class="mb-1.5 block text-sm font-bold text-stone-800">
+									Đường kính thân / thân rễ <span class="font-normal text-stone-400">(tùy chọn)</span>
+								</label>
+								<input
+									id="field-diameter"
+									name="diameter"
+									type="text"
+									placeholder="Ví dụ: 2–4 cm"
+									class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+								/>
+							</div>
+						</div>
+
+						<!-- Size -->
+						<fieldset>
+							<legend class="mb-2 text-sm font-bold text-stone-800">Kích thước tổng thể</legend>
+							<div class="flex flex-wrap gap-2">
+								{
+									VALID_SIZES.map((item) => (
+										<label class="cursor-pointer">
+											<input type="checkbox" name="size" value={item} class="peer sr-only" />
+											<span class="inline-block rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors peer-checked:border-emerald-600 peer-checked:bg-emerald-600 peer-checked:text-white">
+												{item}
+											</span>
+										</label>
+									))
+								}
+							</div>
+						</fieldset>
+
+						<div class="grid gap-6 sm:grid-cols-2">
+							<!-- Growth habit -->
+							<fieldset>
+								<legend class="mb-2 text-sm font-bold text-stone-800">Dạng mọc</legend>
+								<div class="flex flex-wrap gap-2">
+									{
+										VALID_HABITS.map((item) => (
+											<label class="cursor-pointer">
+												<input type="checkbox" name="growthHabit" value={item} class="peer sr-only" />
+												<span class="inline-block rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors peer-checked:border-emerald-600 peer-checked:bg-emerald-600 peer-checked:text-white">
+													{item}
+												</span>
+											</label>
+										))
+									}
+								</div>
+							</fieldset>
+
+							<!-- Climate -->
+							<fieldset>
+								<legend class="mb-2 text-sm font-bold text-stone-800">Khí hậu thích hợp</legend>
+								<div class="flex flex-wrap gap-2">
+									{
+										VALID_CLIMATES.map((item) => (
+											<label class="cursor-pointer">
+												<input type="checkbox" name="climate" value={item} class="peer sr-only" />
+												<span class="inline-block rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors peer-checked:border-emerald-600 peer-checked:bg-emerald-600 peer-checked:text-white">
+													{item}
+												</span>
+											</label>
+										))
+									}
+								</div>
+							</fieldset>
+						</div>
+
+						<!-- Regions -->
+						<div>
+							<label for="field-regions" class="mb-1.5 block text-sm font-bold text-stone-800">
+								Khu vực phân bố <span class="font-normal text-stone-400">(ngăn cách bởi dấu phẩy)</span>
+							</label>
+							<input
+								id="field-regions"
+								name="regions"
+								type="text"
+								placeholder="Ví dụ: Việt Nam, Tây Nguyên, Đông Nam Á"
+								class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+							/>
+						</div>
+
+						<!-- Application tags -->
+						<fieldset>
+							<legend class="mb-2 text-sm font-bold text-stone-800">Nhóm công dụng chính</legend>
+							<div class="grid gap-3 sm:grid-cols-2">
+								{
+									APPLICATION_OPTIONS.map((opt) => (
+										<label class="cursor-pointer">
+											<input type="checkbox" name="applicationTags" value={opt.key} class="peer sr-only" />
+											<div class="flex items-start gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-3.5 transition-colors peer-checked:border-emerald-600 peer-checked:bg-emerald-50">
+												<span class="text-xl" aria-hidden="true">{opt.icon}</span>
+												<div>
+													<span class="block text-sm font-bold text-stone-900">{opt.label}</span>
+													<span class="block text-xs text-stone-500">{opt.subtitle}</span>
+												</div>
+											</div>
+										</label>
+									))
+								}
+							</div>
+						</fieldset>
+
+						<!-- Flowering months -->
+						<fieldset>
+							<legend class="mb-2 text-sm font-bold text-stone-800">
+								Mùa ra hoa <span class="font-normal text-stone-400">(tùy chọn)</span>
+							</legend>
+							<div class="grid grid-cols-6 gap-2 sm:grid-cols-12">
+								{
+									months.map((m) => (
+										<label class="cursor-pointer">
+											<input type="checkbox" name="floweringMonths" value={String(m)} class="peer sr-only" />
+											<span class="flex h-9 items-center justify-center rounded-xl border border-stone-200 bg-white text-xs font-bold text-stone-700 transition-colors peer-checked:border-emerald-600 peer-checked:bg-emerald-600 peer-checked:text-white">
+												T{m}
+											</span>
+										</label>
+									))
+								}
+							</div>
+						</fieldset>
+					</div>
+
+					<!-- STEP 3: Description, Live Card Preview & Submit -->
+					<div data-step-panel="3" class="hidden space-y-6">
+						<div class="grid gap-6 lg:grid-cols-12">
+							<div class="space-y-5 lg:col-span-7">
+								<div>
+									<label for="field-seoDescription" class="mb-1.5 block text-sm font-bold text-stone-800">
+										Mô tả ngắn trên thẻ loài <span class="text-red-600">*</span>
+									</label>
+									<textarea
+										id="field-seoDescription"
+										name="seoDescription"
+										rows="3"
+										maxlength="320"
+										required
+										placeholder="1–2 câu tóm tắt đặc điểm nổi bật nhất của giống/loài này (màu thân rễ, mùi thơm, vùng trồng, công dụng)..."
+										class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+									></textarea>
+									<p data-error-for="seoDescription" class="mt-1 hidden text-xs font-semibold text-red-600"></p>
+								</div>
+
+								<div>
+									<label for="field-descriptionBody" class="mb-1.5 block text-sm font-bold text-stone-800">
+										Mô tả chi tiết <span class="font-normal text-stone-400">(tùy chọn)</span>
+									</label>
+									<textarea
+										id="field-descriptionBody"
+										name="descriptionBody"
+										rows="4"
+										maxlength="4000"
+										placeholder="Ghi chú thêm về hình thái lá, hoa, thân rễ, sinh cảnh, kinh nghiệm trồng hoặc tài liệu tham khảo..."
+										class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+									></textarea>
+								</div>
+
+								<div>
+									<label for="field-contributorName" class="mb-1.5 block text-sm font-bold text-stone-800">
+										Tên người đóng góp <span class="font-normal text-stone-400">(tùy chọn)</span>
+									</label>
+									<input
+										id="field-contributorName"
+										name="contributorName"
+										type="text"
+										placeholder="Tên của bạn hoặc nhóm nghiên cứu"
+										class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
+									/>
+								</div>
+							</div>
+
+							<!-- Live SpeciesCard preview -->
+							<div class="lg:col-span-5">
+								<p class="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">Xem trước thẻ loài</p>
+								<article class="flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+									<div class="relative aspect-[4/3] overflow-hidden bg-stone-100">
+										<img
+											id="preview-card-img"
+											src=""
+											alt="Xem trước ảnh loài"
+											class="hidden h-full w-full object-cover"
+										/>
+										<div id="preview-card-empty" class="flex h-full w-full flex-col items-center justify-center bg-emerald-50 text-emerald-700">
+											<ImageIcon size={32} aria-hidden="true" />
+											<span class="mt-2 text-xs font-semibold">Chưa chọn ảnh</span>
+										</div>
+									</div>
+									<div class="flex flex-1 flex-col p-5">
+										<div class="mb-2.5">
+											<h3 id="preview-card-title" class="line-clamp-2 text-xl font-bold leading-tight text-stone-900">
+												Tên loài tiếng Việt
+											</h3>
+											<p id="preview-card-latin" class="mt-1 font-serif text-sm italic text-stone-500">
+												Tên khoa học
+											</p>
+										</div>
+										<p id="preview-card-blurb" class="mb-3 line-clamp-3 text-sm leading-relaxed text-stone-600">
+											Mô tả ngắn sẽ hiển thị tại đây.
+										</p>
+										<p id="preview-card-traits" class="mb-3 text-xs text-stone-500"></p>
+										<div id="preview-card-uses" class="mt-auto flex flex-wrap gap-1.5"></div>
+									</div>
+								</article>
+							</div>
+						</div>
+
+						<div class="flex items-start gap-2.5 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-xs leading-relaxed text-emerald-900">
+							<ShieldCheck size={16} class="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" />
+							<p>
+								Khi bấm gửi, ảnh sẽ được lưu vào bộ nhớ <strong>Cloudflare R2</strong> và hệ thống sẽ tự mở một <strong>Pull Request</strong> chờ quản trị viên duyệt trước khi xuất bản lên GingerWiki.
+							</p>
+						</div>
+					</div>
+
+					<!-- Navigation footer -->
+					<div id="wizard-nav" class="mt-8 flex items-center justify-between border-t border-stone-200 pt-6">
+						<button
+							type="button"
+							id="wizard-prev"
+							class="invisible inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-100"
+						>
+							<ArrowLeft size={16} aria-hidden="true" />
+							Quay lại
+						</button>
+
+						<div class="flex items-center gap-3">
+							<button
+								type="button"
+								id="wizard-next"
+								class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-800"
+							>
+								Tiếp tục
+								<ArrowRight size={16} aria-hidden="true" />
+							</button>
+
+							<button
+								type="submit"
+								id="wizard-submit"
+								hidden
+								class="hidden items-center gap-2 rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+							>
+								<Send size={16} aria-hidden="true" />
+								<span id="wizard-submit-label">Gửi đóng góp</span>
+							</button>
+						</div>
+					</div>
+				</form>
+
+				<!-- Success screen -->
+				<div id="wizard-success" class="hidden py-6 text-center">
+					<div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+						<CheckCircle2 size={30} aria-hidden="true" />
+					</div>
+					<h2 class="text-2xl font-bold text-stone-900">Đã gửi đóng góp thành công!</h2>
+					<p class="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-stone-600">
+						Ảnh đã được lưu lên Cloudflare R2 và Pull Request chờ duyệt đã được tạo trên GitHub. Loài sẽ tự động xuất hiện trên GingerWiki ngay khi quản trị viên duyệt.
+					</p>
+					<div class="mx-auto mt-6 max-w-sm overflow-hidden rounded-2xl border border-stone-200 bg-stone-50 p-3">
+						<img id="success-r2-img" src="" alt="Ảnh đã lưu trên R2" class="mx-auto max-h-48 rounded-xl object-cover" />
+					</div>
+					<div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+						<a
+							id="success-pr-link"
+							href="#"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-stone-800"
+						>
+							Xem Pull Request trên GitHub
+							<ExternalLink size={15} aria-hidden="true" />
+						</a>
+						<button
+							type="button"
+							id="success-reset-btn"
+							class="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-100"
+						>
+							<RotateCcw size={15} aria-hidden="true" />
+							Đóng góp loài khác
+						</button>
+					</div>
+				</div>
+			</section>
+		</div>
+	</main>
 </PageShell>
+
+<script>
+	import { initCommunityWizard } from '../components/community-client';
+	initCommunityWizard();
+</script>

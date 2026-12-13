@@ -50,6 +50,8 @@ jobs:
         if: steps.gate.outputs.should_deploy == 'true'
       - run: bun run build
         if: steps.gate.outputs.should_deploy == 'true'
+        env:
+          PUBLIC_COMMUNITY_API_URL: ${{ vars.PUBLIC_COMMUNITY_API_URL }}
       - uses: actions/upload-pages-artifact@v3
         if: steps.gate.outputs.should_deploy == 'true'
         with:

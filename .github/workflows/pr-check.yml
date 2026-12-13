@@ -1,0 +1,24 @@
+# Validate community and contributor Pull Requests before admin merges to master.
+name: PR Validation
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "content/**"
+      - "src/**"
+      - "public/admin/config.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun run test
+      - run: bun run check
+      - run: bun run build
