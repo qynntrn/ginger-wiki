@@ -29,5 +29,6 @@ export default defineConfig({
   redirects: {
     '/economy': '/industry',
     '/species': '/explorer',
+    '/gallery': '/',
   },
 });

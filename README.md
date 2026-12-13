@@ -427,7 +427,7 @@ Source-of-truth split for `/map` (plan: `docs/.plan/map.md`):
   (world aggregate pins ↔ Vietnam coordinate points), 3 view modes
   (habitat / climate / origins), region filters, interactive pins →
   species/explorer, regional stats, deep links `?layer=&view=&region=`
-- `/gallery` — visual database
+- `/gallery` — hidden (redirects to `/`; page archived at `src/pages/_gallery.astro`)
 - `/community` — 3-step wizard to submit new ginger/galangal species (R2 image upload + GitHub PR review via Cloudflare Worker)
 - `/industry` — industry hub: sectors, products, organizations, projects,
   reports with search/filter/deep links, species recommender and ROI

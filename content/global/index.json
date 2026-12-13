@@ -47,7 +47,6 @@
     { "label": "Bản đồ", "icon": "globe", "href": "/map" },
     { "label": "Ứng dụng", "icon": "factory", "href": "/industry" },
     { "label": "Nghiên cứu", "icon": "microscope", "href": "/research" },
-    { "label": "Cộng đồng", "icon": "users", "href": "/community" },
-    { "label": "Thư viện ảnh", "icon": "info", "href": "/gallery" }
+    { "label": "Cộng đồng", "icon": "users", "href": "/community" }
   ]
 }
