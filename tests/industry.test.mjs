@@ -15,6 +15,7 @@ import {
 	pickSpeciesForNeeds,
 	calcRoi,
 	resolveRefs,
+	extractScientificProfile,
 } from '../src/lib/industry.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -172,5 +173,32 @@ assert.deepEqual(refs.species.map((s) => s.name), ['A'], 'featured "b" is not fo
 const refs2 = resolveRefs('essential-oil', all);
 assert.deepEqual(refs2.species.map((s) => s.name), ['B'], 'featured first when it matches the tag');
 checks += 8;
+
+// --- 5. extractScientificProfile -------------------------------------------
+
+const sampleBody = `
+## Sinh thái & phân bố
+**Họ:** Zingiberaceae · **Chi:** *Zingiber*
+> Nguồn dữ liệu: OTT 1
+
+## Dược lý
+- Thân rễ chứa gingerol và shogaol có hoạt tính kháng viêm, chống oxy hóa rõ rệt trên mô hình thực nghiệm.
+> Nguồn: [Europe PMC](https://europepmc.org)
+
+## Công dụng
+**Họ:** Zingiberaceae
+`;
+const prof = extractScientificProfile(sampleBody);
+assert.deepEqual(prof.sections, ['pharmacology'], 'extracts real prose section, ignores crawler stub');
+assert.ok(prof.snippet.includes('gingerol'), 'snippet comes from pharmacology prose');
+checks += 2;
+
+let pharmCount = 0;
+for (const f of readdirSync(SPECIES_DIR).filter((x) => x.endsWith('.mdx'))) {
+	const raw = readFileSync(join(SPECIES_DIR, f), 'utf8');
+	const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---/, '');
+	if (extractScientificProfile(body).sections.includes('pharmacology')) pharmCount++;
+}
+ok(pharmCount >= 30, `expected ≥30 species with pharmacology prose, got ${pharmCount}`);
 
 console.log(`industry.test.mjs: ${checks} checks passed`);

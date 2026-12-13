@@ -95,6 +95,14 @@ export async function fetchGlobal() {
 // -- Species -------------------------------------------------------------------
 export const listSpecies = () => listAll('species', 'name');
 
+/** Species frontmatter + raw MDX body string (for build-time section indexing). */
+export async function listSpeciesWithBody() {
+	const entries = await getCollection('species');
+	return entries
+		.map((entry) => ({ ...withSys(entry), body: entry.body || '' }))
+		.sort((a: any, b: any) => String(a.name ?? '').localeCompare(String(b.name ?? '')));
+}
+
 /** Species record plus its rendered MDX body (`Content`), body `headings` (TOC) and lifted sources. */
 export async function fetchSpeciesDetail(slug: string) {
 	const entry = await getEntry('species', slug);

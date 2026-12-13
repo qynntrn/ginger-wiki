@@ -1,24 +1,19 @@
 ---
-// Industry hub page — loads all five collections + species, then renders the
-// full hub (plan docs/.plan/industry.md B4).
+// Academic applications & phytochemistry hub (/industry).
 import PageShell from '../layouts/PageShell.astro';
 import Industry from '../components/Industry.astro';
 import {
 	listIndustrySectors,
-	listIndustryProducts,
 	listIndustryOrganizations,
-	listIndustryProjects,
 	listIndustryReports,
-	listSpecies,
+	listSpeciesWithBody,
 } from '../lib/data';
 
-const [sectors, products, organizations, projects, reports, species] = await Promise.all([
+const [sectors, organizations, reports, species] = await Promise.all([
 	listIndustrySectors(),
-	listIndustryProducts(),
 	listIndustryOrganizations(),
-	listIndustryProjects(),
 	listIndustryReports(),
-	listSpecies(),
+	listSpeciesWithBody(),
 ]);
 ---
 
@@ -27,9 +22,7 @@ const [sectors, products, organizations, projects, reports, species] = await Pro
 		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 			<Industry
 				sectors={sectors as any}
-				products={products as any}
 				organizations={organizations as any}
-				projects={projects as any}
 				reports={reports as any}
 				species={species as any}
 			/>

@@ -13,7 +13,7 @@ import {
 	listIndustryReports,
 	listSpecies,
 } from '../../lib/data';
-import { ChevronRight, ExternalLink, Factory, ScrollText } from '@lucide/astro';
+import { BookOpen, ChevronRight, ExternalLink, FlaskConical, ScrollText } from '@lucide/astro';
 
 export async function getStaticPaths() {
 	const [sectors, products, organizations, projects, reports, species] = await Promise.all([
@@ -93,8 +93,8 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 			<!-- Hero -->
 			<header class="mb-12 max-w-4xl">
 				<div class="mb-6 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
-					<Factory size={16} />
-					Ngành ứng dụng
+					<FlaskConical size={16} />
+					Chuyên đề ứng dụng khoa học
 				</div>
 				<h1 class="mb-4 text-4xl leading-tight font-black text-stone-900 md:text-5xl">{sector.title}</h1>
 				{sector.subtitle && <p class="mb-4 text-xl font-semibold text-emerald-600">{sector.subtitle}</p>}
@@ -105,7 +105,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 			{
 				(sector.marketStats || []).length > 0 && (
 					<section class="mb-14" aria-labelledby="stats-heading">
-						<h2 id="stats-heading" class="mb-5 text-2xl font-black text-stone-900">Chỉ số thị trường</h2>
+						<h2 id="stats-heading" class="mb-5 text-2xl font-black text-stone-900">Thông số tham khảo</h2>
 						<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 							{sector.marketStats.map((s: any) => (
 								<div class="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
@@ -123,7 +123,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 			{
 				(sector.processSteps || []).length > 0 && (
 					<section class="mb-14" aria-labelledby="chain-heading">
-						<h2 id="chain-heading" class="mb-5 text-2xl font-black text-stone-900">Quy trình giá trị</h2>
+						<h2 id="chain-heading" class="mb-5 text-2xl font-black text-stone-900">Quy trình nghiên cứu &amp; ứng dụng</h2>
 						<ol class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
 							{sector.processSteps.map((step: any, i: number) => (
 								<li class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
@@ -158,7 +158,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 				refs.products.length > 0 && (
 					<section class="mb-14" aria-labelledby="products-heading">
 						<h2 id="products-heading" class="mb-5 text-2xl font-black text-stone-900">
-							Sản phẩm <span class="text-base font-bold text-stone-400">({refs.products.length})</span>
+							Dạng chế phẩm &amp; ứng dụng <span class="text-base font-bold text-stone-400">({refs.products.length})</span>
 						</h2>
 						<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
 							{refs.products.map((p: any) => (
@@ -189,7 +189,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 				refs.organizations.length > 0 && (
 					<section class="mb-14" aria-labelledby="orgs-heading">
 						<h2 id="orgs-heading" class="mb-5 text-2xl font-black text-stone-900">
-							Doanh nghiệp & tổ chức <span class="text-base font-bold text-stone-400">({refs.organizations.length})</span>
+							Đơn vị nghiên cứu &amp; hiệp hội <span class="text-base font-bold text-stone-400">({refs.organizations.length})</span>
 						</h2>
 						<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
 							{refs.organizations.map((o: any) => (
@@ -218,7 +218,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 				refs.projects.length > 0 && (
 					<section class="mb-14" aria-labelledby="projects-heading">
 						<h2 id="projects-heading" class="mb-5 text-2xl font-black text-stone-900">
-							Dự án <span class="text-base font-bold text-stone-400">({refs.projects.length})</span>
+							Chương trình &amp; đề tài tiêu biểu <span class="text-base font-bold text-stone-400">({refs.projects.length})</span>
 						</h2>
 						<div class="grid gap-8 md:grid-cols-2">
 							{refs.projects.map((p: any) => (
@@ -251,7 +251,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 				refs.reports.length > 0 && (
 					<section class="mb-14" aria-labelledby="reports-heading">
 						<h2 id="reports-heading" class="mb-5 text-2xl font-black text-stone-900">
-							Báo cáo & phân tích <span class="text-base font-bold text-stone-400">({refs.reports.length})</span>
+							Tài liệu &amp; báo cáo tham khảo <span class="text-base font-bold text-stone-400">({refs.reports.length})</span>
 						</h2>
 						<div class="grid gap-8 md:grid-cols-2">
 							{refs.reports.map((r: any) => (
@@ -302,7 +302,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 			{
 				related.length > 0 && (
 					<section class="mb-14" aria-labelledby="related-heading">
-						<h2 id="related-heading" class="mb-5 text-2xl font-black text-stone-900">Ngành liên quan</h2>
+						<h2 id="related-heading" class="mb-5 text-2xl font-black text-stone-900">Chuyên đề liên quan</h2>
 						<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
 							{related.map((s: any) => (
 								<a
@@ -339,15 +339,15 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 			<!-- CTA -->
 			<section class="grid gap-8 md:grid-cols-2" aria-label="Hành động tiếp theo">
 				<div class="rounded-3xl border border-emerald-100 bg-emerald-50 p-8">
-					<h3 class="mb-2 text-xl font-black text-emerald-900">Xem case studies thực tế</h3>
-					<p class="mb-5 text-sm leading-relaxed text-emerald-700">Toàn bộ dự án chuỗi giá trị họ Gừng trên trang tổng hợp.</p>
-					<a href="/industry?tab=projects" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-800">
-						Case studies <ChevronRight size={16} />
+					<h3 class="mb-2 flex items-center gap-2 text-xl font-black text-emerald-900"><BookOpen size={20} class="text-emerald-700" /> Tra cứu toàn bộ loài</h3>
+					<p class="mb-5 text-sm leading-relaxed text-emerald-800">Lọc 191 loài họ Gừng theo phân họ, chiều cao thân giả và khu vực phân bố.</p>
+					<a href="/explorer" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-800">
+						Mở trang Tra cứu <ChevronRight size={16} />
 					</a>
 				</div>
 				<div class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
-					<h3 class="mb-2 flex items-center gap-2 text-xl font-black text-stone-900"><ScrollText size={20} class="text-emerald-600" /> Bảng tổng hợp ngành</h3>
-					<p class="mb-5 text-sm leading-relaxed text-stone-600">Trở về hub để lọc sản phẩm, tổ chức và báo cáo theo ngành.</p>
+					<h3 class="mb-2 flex items-center gap-2 text-xl font-black text-stone-900"><ScrollText size={20} class="text-emerald-600" /> Cổng Ứng dụng khoa học</h3>
+					<p class="mb-5 text-sm leading-relaxed text-stone-600">Quay lại trang tổng hợp để xem bảng hoạt chất và lọc loài theo tư liệu dược lý.</p>
 					<a href="/industry" class="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-stone-800">
 						Về trang Ứng dụng <ChevronRight size={16} />
 					</a>

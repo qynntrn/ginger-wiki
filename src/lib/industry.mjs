@@ -3,6 +3,53 @@
 
 export const SECTOR_SLUGS = ['medicine', 'food', 'essential-oil', 'ornamental'];
 
+export const SCIENTIFIC_SECTIONS = Object.freeze([
+	{ key: 'pharmacology', heading: 'Dược lý', label: 'Dược lý' },
+	{ key: 'uses', heading: 'Công dụng', label: 'Công dụng' },
+	{ key: 'powder', heading: 'Bột dược liệu', label: 'Bột dược liệu' },
+	{ key: 'anatomy', heading: 'Hình thái giải phẫu', label: 'Hình thái giải phẫu' },
+]);
+
+/**
+ * Inspect an MDX species body and extract which scientific sections contain
+ * authored/extracted prose (ignoring crawler metadata stubs) plus a short
+ * plain-text excerpt for the academic evidence table on /industry.
+ * @param {string | null | undefined} body
+ */
+export function extractScientificProfile(body) {
+	const raw = String(body || '');
+	const sections = [];
+	const excerpts = {};
+
+	const parts = raw.split(/^## /m).slice(1);
+	for (const part of parts) {
+		const lines = part.split(/\r?\n/);
+		const title = (lines[0] || '').trim();
+		const spec = SCIENTIFIC_SECTIONS.find((s) => s.heading === title);
+		if (!spec) continue;
+
+		const proseLines = lines
+			.slice(1)
+			.map((l) => l.trim())
+			.filter((l) => l && !l.startsWith('>') && !l.startsWith('**Họ:**'));
+		const text = proseLines
+			.join(' ')
+			.replace(/^[-*•]\s+/, '')
+			.replace(/\*\*(.+?)\*\*/g, '$1')
+			.replace(/\*(.+?)\*/g, '$1')
+			.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+			.replace(/\s+/g, ' ')
+			.trim();
+
+		if (text.length <= 40) continue;
+		if (!sections.includes(spec.key)) sections.push(spec.key);
+		excerpts[spec.key] = text.length > 165 ? `${text.slice(0, 162).trimEnd()}…` : text;
+	}
+
+	const snippet = excerpts.pharmacology || excerpts.uses || excerpts.powder || excerpts.anatomy || '';
+	return { sections, snippet };
+}
+
 const hasTag = (item, tag) => Array.isArray(item?.sectorSlugs) && item.sectorSlugs.includes(tag);
 
 /** Bucket items by their sectorSlugs; every sector key is always present. */
