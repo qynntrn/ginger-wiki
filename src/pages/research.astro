@@ -1,171 +1,445 @@
 ---
-// Research page — GingerWiki academic archive (no CMS collection yet).
+// Research page — Open Access Zingiberaceae academic archive synced daily from Europe PMC.
 import PageShell from '../layouts/PageShell.astro';
-import { Microscope, FileText, Calendar, User, Tag, Download, ExternalLink, Share2 } from '@lucide/astro';
+import { listResearchPapers } from '../lib/data';
+import { RESEARCH_TOPICS, RESEARCH_GENERA, TOPIC_LABELS } from '../lib/research.mjs';
+import {
+	Microscope,
+	FileText,
+	Calendar,
+	User,
+	Tag,
+	Download,
+	ExternalLink,
+	Share2,
+	SlidersHorizontal,
+	Search,
+	RotateCcw,
+	Copy,
+	X,
+	TreeDeciduous,
+	Clock,
+} from '@lucide/astro';
 
-const papers = [
-  {
-    id: 'res-1',
-    title: 'Đánh giá hàm lượng curcuminoid và tinh dầu trong các giống Curcuma longa tại Việt Nam',
-    abstract:
-      'Phân tích định lượng thành phần hóa thực vật thân rễ nghệ vàng theo vùng sinh thái, làm cơ sở tiêu chuẩn hóa nguồn dược liệu.',
-    authors: 'Nhóm nghiên cứu Dược liệu Zingiberaceae',
-    date: '2026-09-10',
-    journal: 'Journal of Medicinal Plants Research',
-    tags: ['Hóa thực vật', 'Curcuma', 'Dược liệu'],
-  },
-  {
-    id: 'res-2',
-    title: 'Đặc điểm hình thái và đa dạng di truyền các loài chi Alpinia và Zingiber ở khu vực nhiệt đới',
-    abstract:
-      'Tổng hợp dữ liệu hình thái thân rễ, cụm hoa và mã vạch DNA (ITS, matK) nhằm phân biệt các loài gần nhau trong họ Gừng.',
-    authors: 'Nhóm nghiên cứu Thực vật học Đông Nam Á',
-    date: '2026-05-18',
-    journal: 'Botanical Studies Asia',
-    tags: ['Phân loại học', 'DNA Barcode', 'Zingiberaceae'],
-  },
-  {
-    id: 'res-3',
-    title: 'Hoạt tính kháng viêm và chống oxy hóa của dịch chiết thân rễ Kaempferia parviflora và Zingiber zerumbet',
-    abstract:
-      'Khảo sát in vitro các hợp chất polymethoxyflavone và zerumbone từ nguồn thân rễ thu hái tại Việt Nam.',
-    authors: 'Nhóm nghiên cứu Dược lý thực nghiệm',
-    date: '2026-02-27',
-    journal: 'Phytochemistry Letters',
-    tags: ['Dược lý', 'Tinh dầu', 'Hoạt chất sinh học'],
-  },
-];
+const papers = await listResearchPapers();
 
-const sorted = [...papers].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+const topicCounts = Object.fromEntries(
+	RESEARCH_TOPICS.map((t) => [t.key, papers.filter((p) => (p.topics || []).includes(t.key)).length]),
+);
 
-const fmt = (d: string) =>
-  new Date(d).toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' });
+const genusCounts = Object.fromEntries(
+	RESEARCH_GENERA.map((g) => [g, papers.filter((p) => (p.genera || []).includes(g)).length]),
+);
+
+const activeGenera = RESEARCH_GENERA.filter((g) => (genusCounts[g] || 0) > 0);
+
+const fmt = (d: string | null | undefined) => {
+	if (!d) return '—';
+	return new Date(`${d}T00:00:00Z`).toLocaleDateString('vi-VN', {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+		timeZone: 'UTC',
+	});
+};
 ---
 
 <PageShell activePath="/research">
-  <main class="bg-stone-50 pt-24 pb-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
-        <div class="max-w-3xl">
-          <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">
-            <Microscope size={16} />
-            Nghiên cứu và lưu trữ học thuật
-          </div>
-          <h1 class="mb-6 text-5xl font-black text-stone-900">
-            Tiến phía trước <span class="text-blue-600">khoa học họ Gừng</span>
-          </h1>
-          <p class="text-xl leading-relaxed text-stone-600">
-            Tổng hợp các công bố về phân loại học, DNA barcode, hóa thực vật và dược lý của họ Gừng (Zingiberaceae) phục vụ học tập và nghiên cứu.
-          </p>
-        </div>
-        <div class="flex gap-4">
-          <a
-            href="/community"
-            class="flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3 font-bold text-white transition-all hover:bg-stone-800"
-          >
-            <FileText size={18} /> Gửi bài nghiên cứu
-          </a>
-          <a href="/taxonomy" class="rounded-xl border border-stone-200 bg-white px-6 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50">
-            Hệ thống phân loại
-          </a>
-        </div>
-      </div>
+	<main id="research-root" class="bg-stone-50 pt-24 pb-20">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<div class="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+				<div class="max-w-3xl">
+					<div class="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">
+						<Microscope size={16} />
+						Nghiên cứu và lưu trữ học thuật
+					</div>
+					<h1 class="mb-5 text-5xl font-black text-stone-900">
+						Tiến phía trước <span class="text-blue-600">khoa học họ Gừng</span>
+					</h1>
+					<p class="text-xl leading-relaxed text-stone-600">
+						Tổng hợp các công bố Open Access từ Europe PMC về phân loại học, DNA barcode, hóa thực vật và dược lý của họ Gừng (Zingiberaceae).
+					</p>
+				</div>
+				<div class="flex flex-wrap gap-3">
+					<button
+						type="button"
+						id="research-submit-btn"
+						class="flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 font-bold text-white transition-colors hover:bg-stone-800"
+					>
+						<FileText size={18} />
+						<span>Gửi bài nghiên cứu</span>
+						<span class="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-stone-900">Đang phát triển</span>
+					</button>
+					<a
+						href="#research-taxonomy"
+						id="research-taxonomy-btn"
+						class="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-3 font-bold text-stone-700 transition-colors hover:bg-stone-100"
+					>
+						<SlidersHorizontal size={18} />
+						Hệ thống phân loại
+					</a>
+				</div>
+			</div>
 
-      <!-- Featured banner -->
-      <div class="relative mb-20 h-[400px] overflow-hidden rounded-[3rem] border-8 border-white shadow-2xl">
-        <img
-          src="/images/bamboo_research_lab_1790067038548.jpg"
-          alt="Phòng nghiên cứu họ Gừng"
-          class="h-full w-full object-cover"
-        />
-        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-stone-900/80 via-transparent to-transparent p-12">
-          <div class="max-w-xl text-white">
-            <span class="mb-2 block text-xs font-black text-blue-400">Chủ đề tiêu biểu</span>
-            <h2 class="mb-4 text-3xl font-black">Cơ sở dữ liệu DNA Barcode họ Zingiberaceae</h2>
-            <p class="text-stone-300">
-              Chuẩn hóa dữ liệu giải trình tự vùng gen ITS, matK và rbcL giúp nhận diện chính xác các loài dược liệu thuộc họ Gừng.
-            </p>
-          </div>
-        </div>
-      </div>
+			<!-- Featured banner -->
+			<div class="relative mb-14 h-80 overflow-hidden rounded-3xl border-8 border-white shadow-xl">
+				<img
+					src="/images/bamboo_research_lab_1790067038548.jpg"
+					alt="Phòng nghiên cứu họ Gừng"
+					class="h-full w-full object-cover"
+				/>
+				<div class="absolute inset-0 flex items-end bg-gradient-to-t from-stone-900/85 via-stone-900/20 to-transparent p-8 sm:p-12">
+					<div class="max-w-2xl text-white">
+						<span class="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-blue-300">
+							<Clock size={14} /> Tự động đồng bộ Europe PMC lúc 08:00 hằng ngày
+						</span>
+						<h2 class="mb-3 text-3xl font-black">Kho công bố Open Access họ Zingiberaceae</h2>
+						<p class="text-stone-200">
+							Mọi bài báo đều đi kèm liên kết DOI chính thức và bản tải PDF trực tiếp từ tạp chí / Europe PMC để phục vụ tra cứu và trích dẫn học thuật.
+						</p>
+					</div>
+				</div>
+			</div>
 
-      <!-- Publications -->
-      <div class="space-y-8">
-        <h2 class="mb-8 flex items-center gap-3 text-2xl font-black text-stone-900">
-          Công bố mới nhất
-          <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-400">
-            {sorted.length} bài
-          </span>
-        </h2>
+			<!-- Research classification & filter panel (Hệ thống phân loại) -->
+			<section
+				id="research-taxonomy"
+				class="mb-12 scroll-mt-24 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition-shadow sm:p-8"
+			>
+				<div class="mb-6 flex flex-col justify-between gap-4 border-b border-stone-100 pb-5 sm:flex-row sm:items-center">
+					<div>
+						<h2 class="flex items-center gap-2 text-xl font-black text-stone-900">
+							<SlidersHorizontal size={20} class="text-blue-600" />
+							Phân loại nghiên cứu họ Gừng
+						</h2>
+						<p class="mt-1 text-sm text-stone-500">
+							Lọc nhanh công bố theo lĩnh vực nghiên cứu và chi thực vật trong họ Zingiberaceae.
+						</p>
+					</div>
+					<a
+						href="/taxonomy"
+						class="inline-flex items-center gap-2 self-start rounded-xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-100 sm:self-auto"
+					>
+						<TreeDeciduous size={16} class="text-emerald-700" />
+						Xem cây phân loại sinh học →
+					</a>
+				</div>
 
-        <div class="grid gap-6">
-          {
-            sorted.map((paper) => (
-              <div class="group rounded-3xl border border-stone-200 bg-white p-8 transition-all hover:border-blue-300 hover:shadow-xl">
-                <div class="flex flex-col gap-10 lg:flex-row">
-                  <div class="flex-1">
-                    <div class="mb-4 flex flex-wrap items-center gap-4">
-                      <span class="rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">
-                        {paper.journal}
-                      </span>
-                      <div class="flex items-center gap-2 text-xs font-bold text-stone-400">
-                        <Calendar size={14} />
-                        {fmt(paper.date)}
-                      </div>
-                    </div>
+				<div class="space-y-5">
+					<div>
+						<span class="mb-2 block text-xs font-bold uppercase tracking-wide text-stone-400">Chủ đề nghiên cứu</span>
+						<div class="flex flex-wrap gap-2">
+							<button
+								type="button"
+								data-topic-filter="all"
+								aria-pressed="true"
+								class="rounded-full border border-blue-600 bg-blue-600 px-4 py-1.5 text-xs font-bold text-white transition-colors"
+							>
+								Tất cả ({papers.length})
+							</button>
+							{
+								RESEARCH_TOPICS.map((topic) => (
+									<button
+										type="button"
+										data-topic-filter={topic.key}
+										aria-pressed="false"
+										class="rounded-full border border-stone-200 bg-white px-4 py-1.5 text-xs font-bold text-stone-700 transition-colors hover:border-blue-300"
+									>
+										{topic.label} ({topicCounts[topic.key] || 0})
+									</button>
+								))
+							}
+						</div>
+					</div>
 
-                    <h3 class="mb-4 text-2xl font-black text-stone-900 transition-colors group-hover:text-blue-600">{paper.title}</h3>
+					<div>
+						<span class="mb-2 block text-xs font-bold uppercase tracking-wide text-stone-400">Chi thực vật (Genus)</span>
+						<div class="flex flex-wrap gap-2">
+							<button
+								type="button"
+								data-genus-filter="all"
+								aria-pressed="true"
+								class="rounded-full border border-blue-600 bg-blue-600 px-4 py-1.5 text-xs font-bold text-white transition-colors"
+							>
+								Tất cả chi
+							</button>
+							{
+								activeGenera.map((genus) => (
+									<button
+										type="button"
+										data-genus-filter={genus}
+										aria-pressed="false"
+										class="rounded-full border border-stone-200 bg-white px-4 py-1.5 text-xs font-bold italic text-stone-700 transition-colors hover:border-blue-300"
+									>
+										{genus} ({genusCounts[genus]})
+									</button>
+								))
+							}
+						</div>
+					</div>
 
-                    <p class="mb-6 line-clamp-2 text-sm leading-relaxed text-stone-500 italic">“{paper.abstract}”</p>
+					<div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
+						<div class="relative flex-1">
+							<Search size={16} class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-stone-400" />
+							<input
+								id="research-search"
+								type="search"
+								placeholder="Tìm theo tiêu đề, tóm tắt, tác giả, tạp chí..."
+								class="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pr-4 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+							/>
+						</div>
+						<button
+							type="button"
+							id="research-reset"
+							class="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-bold text-stone-600 transition-colors hover:bg-stone-50"
+						>
+							<RotateCcw size={15} />
+							Đặt lại
+						</button>
+					</div>
+				</div>
+			</section>
 
-                    <div class="flex flex-wrap items-center gap-6">
-                      <div class="flex items-center gap-2">
-                        <User size={16} class="text-stone-400" />
-                        <span class="text-xs font-bold text-stone-700">{paper.authors}</span>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <Tag size={16} class="text-stone-400" />
-                        <div class="flex gap-2">
-                          {paper.tags.map((tag) => (
-                            <span class="rounded-md bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-500">#{tag}</span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+			<!-- Publications -->
+			<div class="space-y-6">
+				<div class="flex flex-wrap items-center justify-between gap-4">
+					<h2 class="flex items-center gap-3 text-2xl font-black text-stone-900">
+						Công bố mới nhất
+						<span id="research-count" class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold text-stone-700">
+							{papers.length} / {papers.length} bài
+						</span>
+					</h2>
+					<span class="text-xs font-medium text-stone-500">
+						Nguồn: Europe PMC (Open Access)
+					</span>
+				</div>
 
-                  <div class="flex shrink-0 justify-center gap-3 lg:flex-col">
-                    <button class="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500">
-                      <Download size={18} /> PDF
-                    </button>
-                    <button class="flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-6 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50">
-                      <ExternalLink size={18} /> DOI
-                    </button>
-                    <button class="flex items-center justify-center rounded-xl border border-stone-200 bg-white p-3 text-stone-400 transition-all hover:text-stone-900">
-                      <Share2 size={18} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
+				<div id="research-empty" class="hidden rounded-3xl border border-stone-200 bg-white p-12 text-center">
+					<p class="text-base font-bold text-stone-700">Không tìm thấy bài báo phù hợp với bộ lọc hiện tại.</p>
+					<p class="mt-2 text-sm text-stone-500">Thử đổi chủ đề, chọn lại chi thực vật hoặc xóa từ khóa tìm kiếm.</p>
+				</div>
 
-      <!-- Research network -->
-      <div class="mt-24 rounded-[3rem] bg-stone-900 p-12 text-center">
-        <h2 class="mb-6 text-3xl font-black text-white">Mạng lưới nghiên cứu</h2>
-        <p class="mx-auto mb-10 max-w-2xl leading-relaxed text-stone-400">
-          Chúng tôi kết nối các phòng thí nghiệm và viện nghiên cứu thực vật để chuẩn hóa dữ liệu hình thái, dược liệu và hệ thống phân loại họ Gừng.
-        </p>
-        <div class="flex flex-wrap justify-center gap-12 opacity-50 grayscale transition-all duration-700 hover:grayscale-0">
-          {
-            ['Viện Thực vật học Á châu', 'Phòng Hóa thực vật', 'ĐH Nông lâm TP.HCM', 'Mạng lưới Zingiberaceae'].map((name) => (
-              <span class="text-sm font-black text-white">{name}</span>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-  </main>
+				<div class="grid gap-6">
+					{
+						papers.map((paper) => {
+							const topics = paper.topics || [];
+							const genera = paper.genera || [];
+							const searchBlob = [
+								paper.title,
+								paper.abstract,
+								paper.authors,
+								paper.journal,
+								paper.doi,
+								...genera,
+							]
+								.filter(Boolean)
+								.join(' ')
+								.toLowerCase();
+
+							return (
+								<article
+									class="paper-card group rounded-3xl border border-stone-200 bg-white p-6 transition-all hover:border-blue-300 hover:shadow-lg sm:p-8"
+									data-topics={topics.join(',')}
+									data-genera={genera.join(',')}
+									data-search={searchBlob}
+								>
+									<div class="flex flex-col gap-8 lg:flex-row">
+										<div class="flex-1">
+											<div class="mb-3 flex flex-wrap items-center gap-3">
+												<span class="rounded-lg bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+													{paper.journal}
+												</span>
+												<span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+													Open Access
+												</span>
+												<div class="flex items-center gap-1.5 text-xs font-bold text-stone-400">
+													<Calendar size={14} />
+													{fmt(paper.publishedAt)}
+												</div>
+											</div>
+
+											<h3 class="mb-3 text-xl font-black leading-snug text-stone-900 transition-colors group-hover:text-blue-600 sm:text-2xl">
+												<a href={paper.doiUrl || '#'} target="_blank" rel="noopener noreferrer" class="hover:underline">
+													{paper.title}
+												</a>
+											</h3>
+
+											<p class="mb-5 line-clamp-3 text-sm leading-relaxed text-stone-600">
+												{paper.abstract}
+											</p>
+
+											<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+												<div class="flex items-center gap-2">
+													<User size={15} class="shrink-0 text-stone-400" />
+													<span class="line-clamp-1 text-xs font-bold text-stone-700">{paper.authors}</span>
+												</div>
+												<div class="flex flex-wrap items-center gap-2">
+													<Tag size={15} class="shrink-0 text-stone-400" />
+													{genera.map((g) => (
+														<span class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold italic text-emerald-800">
+															{g}
+														</span>
+													))}
+													{topics.map((t) => (
+														<span class="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
+															#{TOPIC_LABELS[t] || t}
+														</span>
+													))}
+												</div>
+											</div>
+										</div>
+
+										<div class="flex shrink-0 flex-wrap items-center gap-3 lg:w-36 lg:flex-col lg:items-stretch lg:justify-center">
+											<a
+												href={paper.pdfUrl || '#'}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-500"
+											>
+												<Download size={17} /> PDF
+											</a>
+											<a
+												href={paper.doiUrl || '#'}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-3 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-50"
+											>
+												<ExternalLink size={17} /> DOI
+											</a>
+											<button
+												type="button"
+												data-share-btn
+												data-share-url={paper.sourceUrl || paper.doiUrl || ''}
+												data-share-title={paper.title || ''}
+												aria-label={`Chia sẻ liên kết bài báo: ${paper.title}`}
+												class="flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white p-3 text-stone-500 transition-colors hover:border-stone-300 hover:text-stone-900"
+											>
+												<Share2 size={17} />
+												<span class="text-sm font-bold lg:hidden">Chia sẻ</span>
+											</button>
+										</div>
+									</div>
+								</article>
+							);
+						})
+					}
+				</div>
+			</div>
+
+			<!-- Research network -->
+			<div class="mt-20 rounded-3xl bg-stone-900 p-10 text-center sm:p-12">
+				<h2 class="mb-4 text-3xl font-black text-white">Mạng lưới nghiên cứu</h2>
+				<p class="mx-auto mb-8 max-w-2xl leading-relaxed text-stone-400">
+					Chúng tôi kết nối các phòng thí nghiệm và viện nghiên cứu thực vật để chuẩn hóa dữ liệu hình thái, dược liệu và hệ thống phân loại họ Gừng.
+				</p>
+				<div class="flex flex-wrap justify-center gap-10 opacity-70">
+					{
+						['Viện Thực vật học Á châu', 'Phòng Hóa thực vật', 'ĐH Nông lâm TP.HCM', 'Mạng lưới Zingiberaceae'].map((name) => (
+							<span class="text-sm font-bold text-white">{name}</span>
+						))
+					}
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<!-- Dialog: Gửi bài nghiên cứu (đang phát triển) -->
+	<dialog
+		id="research-submit-dialog"
+		class="m-auto w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl backdrop:bg-stone-900/50"
+	>
+		<div class="mb-4 flex items-start justify-between gap-4">
+			<div>
+				<span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+					Đang phát triển
+				</span>
+				<h3 class="mt-2 text-xl font-black text-stone-900">Gửi bài nghiên cứu</h3>
+			</div>
+			<button
+				type="button"
+				data-close-dialog
+				aria-label="Đóng hộp thoại"
+				class="rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
+			>
+				<X size={18} />
+			</button>
+		</div>
+		<p class="text-sm leading-relaxed text-stone-600">
+			Cổng tiếp nhận bài nghiên cứu từ cộng đồng hiện đang được phát triển. Trong thời gian này, kho nghiên cứu tự động cập nhật các công bố Open Access mới nhất từ Europe PMC vào 08:00 sáng hằng ngày.
+		</p>
+		<div class="mt-6 flex justify-end">
+			<button
+				type="button"
+				data-close-dialog
+				class="rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-stone-800"
+			>
+				Đã hiểu
+			</button>
+		</div>
+	</dialog>
+
+	<!-- Dialog: Share original paper link -->
+	<dialog
+		id="research-share-dialog"
+		class="m-auto w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl backdrop:bg-stone-900/50"
+	>
+		<div class="mb-4 flex items-start justify-between gap-4">
+			<div>
+				<span class="text-xs font-bold uppercase tracking-wide text-blue-600">Chia sẻ bài báo gốc</span>
+				<h3 id="share-dialog-title" class="mt-1 line-clamp-2 text-lg font-black text-stone-900"></h3>
+			</div>
+			<button
+				type="button"
+				data-close-dialog
+				aria-label="Đóng hộp thoại chia sẻ"
+				class="shrink-0 rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
+			>
+				<X size={18} />
+			</button>
+		</div>
+
+		<label for="share-dialog-url" class="mb-1.5 block text-xs font-bold text-stone-500">
+			Đường dẫn bài báo gốc (DOI)
+		</label>
+		<div class="flex flex-col gap-2 sm:flex-row">
+			<input
+				id="share-dialog-url"
+				type="text"
+				readonly
+				class="flex-1 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm font-medium text-stone-800 focus:border-blue-500 focus:outline-none"
+			/>
+			<button
+				type="button"
+				id="share-dialog-copy"
+				class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-500"
+			>
+				<Copy size={16} />
+				Sao chép link
+			</button>
+		</div>
+		<p id="share-dialog-status" aria-live="polite" class="mt-2 min-h-5 text-xs font-semibold text-emerald-700"></p>
+
+		<div class="mt-4 flex items-center justify-between border-t border-stone-100 pt-4">
+			<a
+				id="share-dialog-open"
+				href="#"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:underline"
+			>
+				<ExternalLink size={14} /> Mở trang báo chính
+			</a>
+			<button
+				type="button"
+				data-close-dialog
+				class="rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-bold text-stone-600 hover:bg-stone-50"
+			>
+				Đóng
+			</button>
+		</div>
+	</dialog>
+
+	<script>
+		import '../components/research-client';
+	</script>
 </PageShell>
