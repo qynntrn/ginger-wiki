@@ -1,0 +1,22 @@
+{
+  "title": "In Vitro Activity of Turmeric (Curcuma longa L.) Essential Oil Against Reference Strains Does Not Extend to Carbapenem-Resistant Klebsiella pneumoniae Clinical Isolates",
+  "abstract": "Essential oils (EOs) are intensively studied as adjuncts against multidrug-resistant bacteria, yet activity measured on reference strains is often extrapolated to clinical isolates. We screened six commercial EOs characterized by GC-MS, namely turmeric (Curcuma longa), arborvitae (Thuja plicata), cedarwood (Juniperus virginiana), coriander (Coriandrum sativum), cypress (Cupressus spp.), and wintergreen (Gaultheria fragrantissima), against five ATCC strains using a broth microdilution assay. The most active oil was then tested against 33 carbapenem-resistant Klebsiella pneumoniae clinical isolates, 21 of which were typed by ERIC-PCR. Turmeric EO was the most active oil, with minimum inhibitory concentrations (MICs) of 0.05-0.39% v/v against methicillin-susceptible and methicillin-resistant Staphylococcus aureus, Enterococcus faecalis and K. pneumoniae ATCC 13883, for which the MIC and the minimum bactericidal concentration (MBC) were both 0.05% (a single determination for each, carrying the ±1 two-fold dilution uncertainty of dilution methods). Arborvitae and cedarwood EOs were active mainly against staphylococci, while coriander, cypress and wintergreen EOs were the least efficient. In contrast to the ATCC 13883, all 33 clinical multidrug-resistant isolates were inhibited only at the highest concentration tested (MIC ≥ 50% v/v), with at least a 1024-fold increase over the reference strain; only 3 (9.1%) showed apparent bactericidal activity at 50%. ERIC-PCR, used as a descriptive typing tool, grouped the typed isolates into three clusters at 80% similarity, and the loss of activity was uniform across them. Screening on reference strains markedly overestimated the anti-Klebsiella potential of turmeric EO, so clinical multidrug-resistant isolates should be included early in EO screening. As 50% v/v is far above any systemically achievable concentration, the residual activity measured would be relevant for topical or surface applications.",
+  "authors": "Man A, Bunea AM, Ciurea CN, Ráduly G, Pap Z, Sipos TC, Brînzaniuc K, Nagy-Bota MC",
+  "publishedAt": "2026-12-05",
+  "journal": "Molecules (Basel, Switzerland)",
+  "doi": "10.3390/molecules31234485",
+  "doiUrl": "https://doi.org/10.3390/molecules31234485",
+  "pdfUrl": "https://europepmc.org/articles/PMC13860137?pdf=render",
+  "sourceUrl": "https://doi.org/10.3390/molecules31234485",
+  "pmcid": "PMC13860137",
+  "pmid": "43176917",
+  "topics": [
+    "phytochemistry",
+    "pharmacology"
+  ],
+  "genera": [
+    "Curcuma"
+  ],
+  "source": "Europe PMC",
+  "fetchedAt": "2026-12-14"
+}
