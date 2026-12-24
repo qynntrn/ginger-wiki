@@ -410,8 +410,19 @@ Source-of-truth split for `/map` (plan: `docs/.plan/map.md`):
 - **Env config**: Uses the existing R2 keys (`R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `IMAGE_CDN_BASE_URL`) plus `GITHUB_TOKEN` (fine-grained PAT with `Contents` + `Pull requests` read/write) in `.env`.
 - **Verification gate**: `bun tests/community.test.mjs` — slugification, validation, strict YAML + `config.yml` compliance, MDX escaping.
 
+### Access gate contract (`/login`)
+
+Static-compatible client-side login gate protecting all public wiki pages (works on both GitHub Pages and `server.mjs`; `/admin` keeps its own GitHub PAT login):
+
+- **Shared auth helper**: `src/lib/auth.mjs` holds the SHA-256 credential hash, session token key (`gingerwiki_auth_v1`), `verifyCredentials()`, `sanitizeNextPath()`, and `localStorage`/`sessionStorage` helpers.
+- **Page gate**: `src/layouts/Layout.astro` runs an inline `<head>` check before first paint; unauthenticated visitors are hidden and redirected to `/login?next=<path>`.
+- **Login & logout**: `src/pages/login.astro` (`src/components/login-client.ts`) renders the standalone sign-in form with "Ghi nhớ đăng nhập" enabled by default (`localStorage`). Signed-in users have a "Đăng xuất" action in the nav bar.
+- **Security boundary**: because the site is static HTML on GitHub Pages, this is a lightweight client-side access gate, not server-enforced confidentiality.
+- **Verification gate**: `bun tests/auth.test.mjs` — SHA-256 parity against `node:crypto`, credential verification, open-redirect sanitisation, persistence and logout.
+
 ## Pages
 
+- `/login` — client-side access gate login page (standalone, remembers login via `localStorage`)
 - `/` — hero, topic cards, featured species, map + stats, explorer teaser
 - `/species` — database list
 - `/species/[slug]` — wiki article: breadcrumb (group › family › genus), sticky

@@ -12,7 +12,7 @@
 		"pm2:restart": "bun run build && bunx pm2 restart gingerwiki --update-env && bunx pm2 save",
 		"pm2:stop": "bunx pm2 stop gingerwiki && bunx pm2 save",
 		"pm2:startup": "bunx pm2 startup systemd",
-		"check": "bunx --bun astro check",
+		"check": "bunx astro check",
 		"test": "for t in tests/*.test.mjs; do bun \"$t\" || exit 1; done && bun scripts/verify-taxonomy.mjs",
 		"kill": "bun scripts/kill.mjs",
 		"crawl": "bun scripts/crawl-species.mjs",
