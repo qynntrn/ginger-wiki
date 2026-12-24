@@ -2,6 +2,7 @@
 import { matchesRegion } from '../lib/explorer-region.mjs';
 import { sortSpecies } from '../lib/explorer-ginger.mjs';
 import { displayName, speciesBlurb, speciesTraits } from '../lib/groups.mjs';
+import { withBase } from '../lib/base.mjs';
 
 const root = document.getElementById('explorer-root') as HTMLElement | null;
 if (root) {
@@ -87,7 +88,7 @@ if (root) {
 
 	function cardHtml(s: any): string {
 		const tone = s.photoTone === 'dark' ? 'dark' : s.photoTone === 'yellow' ? 'yellow' : '';
-		const href = `/species/${s._sys?.filename || ''}`;
+		const href = withBase(`/species/${s._sys?.filename || ''}`);
 		const label = displayName(s);
 		const uses: string[] = s.useTags || [];
 		const useBadges = uses

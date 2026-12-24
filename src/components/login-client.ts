@@ -1,7 +1,8 @@
 import { isAuthenticated, sanitizeNextPath, saveAuth, verifyCredentials } from '../lib/auth.mjs';
+import { BASE } from '../lib/base.mjs';
 
 const params = new URLSearchParams(window.location.search);
-const nextPath = sanitizeNextPath(params.get('next'));
+const nextPath = sanitizeNextPath(params.get('next'), BASE);
 
 if (isAuthenticated()) {
 	window.location.replace(nextPath);

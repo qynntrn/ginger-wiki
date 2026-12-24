@@ -1,6 +1,7 @@
 ---
 // Hero: full-bleed lead image and search.
 import { Search } from '@lucide/astro';
+import { withBase } from '../lib/base.mjs';
 
 interface Props {
 	eyebrow?: string | null;
@@ -21,7 +22,7 @@ const {
 
 <section class="relative isolate flex min-h-[78vh] items-end overflow-hidden pt-24 pb-16 md:min-h-[82vh] md:pb-20">
 	<div class="absolute inset-0 -z-10">
-		<img src="/images/ginger-hero.jpg" alt="" class="h-full w-full object-cover object-center" loading="eager" />
+		<img src={withBase('/images/ginger-hero.jpg')} alt="" class="h-full w-full object-cover object-center" loading="eager" />
 		<div class="absolute inset-0 bg-gradient-to-r from-stone-950/80 via-stone-900/55 to-stone-900/20"></div>
 		<div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-stone-950/10"></div>
 	</div>
@@ -39,7 +40,7 @@ const {
 				</p>
 			)}
 
-			<form action="/explorer" class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-stretch">
+			<form action={withBase('/explorer')} class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-stretch">
 				<label class="relative flex-1" for="hero-search">
 					<span class="sr-only">Tìm kiếm loài</span>
 					<Search size={20} class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-stone-400" />

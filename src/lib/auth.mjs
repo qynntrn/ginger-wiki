@@ -96,11 +96,15 @@ export function verifyCredentials(username, password) {
 	return sha256Hex(`${cleanUser}:${password}`) === AUTH_HASH_HEX;
 }
 
-export function sanitizeNextPath(raw) {
-	if (typeof raw !== 'string') return '/';
+export function sanitizeNextPath(raw, base = '') {
+	const cleanBase = (base || '').replace(/\/+$/, '');
+	const fallback = cleanBase ? `${cleanBase}/` : '/';
+	if (typeof raw !== 'string') return fallback;
 	const value = raw.trim();
-	if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/';
-	if (value === '/login' || value.startsWith('/login/') || value.startsWith('/login?')) return '/';
+	if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;
+	if (cleanBase && value !== cleanBase && !value.startsWith(`${cleanBase}/`)) return fallback;
+	const loginPath = `${cleanBase}/login`;
+	if (value === loginPath || value.startsWith(`${loginPath}/`) || value.startsWith(`${loginPath}?`)) return fallback;
 	return value;
 }
 

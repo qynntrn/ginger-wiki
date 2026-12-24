@@ -4,6 +4,7 @@
 import { ArrowUpRight } from '@lucide/astro';
 import { cn } from '../lib/utils';
 import { speciesBlurb, speciesTraits } from '../lib/groups.mjs';
+import { withBase } from '../lib/base.mjs';
 
 interface Props {
 	species: {
@@ -28,10 +29,11 @@ interface Props {
 }
 
 const { species } = Astro.props;
-const href = `/species/${species._sys?.filename || ''}`;
+const href = withBase(`/species/${species._sys?.filename || ''}`);
 const uses = (species.useCards || []).map((u) => u?.title || '').filter(Boolean);
 const tone = species.photoTone === 'dark' ? 'dark' : species.photoTone === 'yellow' ? 'yellow' : '';
-const photo = species.photo || species.imageUrl || null;
+const rawPhoto = species.photo || species.imageUrl || null;
+const photo = rawPhoto ? withBase(rawPhoto) : null;
 const displayName = species.commonNameVi || species.name || species.latin || 'Loài chưa đặt tên';
 const secondaryName = species.latin && species.latin !== displayName ? species.latin : species.commonNameEn || null;
 const blurb = speciesBlurb(species);

@@ -6,6 +6,7 @@
 import PageShell from '../layouts/PageShell.astro';
 import { loadGingerTaxonomy, type TaxonNode } from '../lib/taxonomy';
 import { displayName } from '../lib/groups.mjs';
+import { withBase } from '../lib/base.mjs';
 import { TreeDeciduous, ChevronRight, Info, Search, Share2, BookOpen } from '@lucide/astro';
 
 const { root, stats, unplaced, virtualGenera } = await loadGingerTaxonomy();
@@ -201,7 +202,7 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 															<span class="flex min-w-0 items-center gap-2">
 																<ChevronRight size={14} class="shrink-0 text-stone-400 transition-transform group-open:rotate-90" />
 																<span class="truncate font-serif text-base font-bold text-stone-900 italic">{g.name}</span>
-																<a href={`/genus/${g.name.toLowerCase()}`} class="shrink-0 text-sm text-emerald-700 hover:underline">Trang chi</a>
+																<a href={withBase(`/genus/${g.name.toLowerCase()}`)} class="shrink-0 text-sm text-emerald-700 hover:underline">Trang chi</a>
 															</span>
 															<span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{g.speciesCount} loài</span>
 														</summary>
@@ -210,7 +211,7 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 															{g.species.map((sp) => (
 																<li data-species={searchText(sp)}>
 																	<a
-																		href={`/species/${sp.slug}`}
+																		href={withBase(`/species/${sp.slug}`)}
 																		class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 transition hover:bg-emerald-50"
 																	>
 																		<span class="font-medium text-stone-800">{displayName(sp).title}</span>
@@ -248,10 +249,10 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 							<li>Các chi hiện hiển thị trực tiếp dưới họ Zingiberaceae; có thể bổ sung phân họ/tông qua CMS khi chuẩn hóa xong.</li>
 						</ul>
 						<div class="mt-6 flex flex-wrap gap-3 border-t border-stone-100 pt-6">
-							<a href="/explorer" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100">
+							<a href={withBase('/explorer')} class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100">
 								Khám phá loài
 							</a>
-							<a href="/research" class="flex items-center gap-1.5 rounded-xl border border-stone-200 px-4 py-2 text-sm font-bold text-stone-600 transition hover:bg-stone-50">
+							<a href={withBase('/research')} class="flex items-center gap-1.5 rounded-xl border border-stone-200 px-4 py-2 text-sm font-bold text-stone-600 transition hover:bg-stone-50">
 								<BookOpen size={14} /> Nghiên cứu
 							</a>
 						</div>
@@ -263,7 +264,7 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 							Lọc theo nhóm, kích thước, công dụng và khu vực.
 						</p>
 						<a
-							href="/explorer"
+							href={withBase('/explorer')}
 							class="relative z-10 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-black text-emerald-900 transition hover:bg-emerald-50"
 						>
 							<Share2 size={16} /> Mở trang tra cứu

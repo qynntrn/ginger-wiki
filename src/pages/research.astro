@@ -3,6 +3,7 @@
 import PageShell from '../layouts/PageShell.astro';
 import { listResearchPapers } from '../lib/data';
 import { RESEARCH_TOPICS, RESEARCH_GENERA, TOPIC_LABELS } from '../lib/research.mjs';
+import { withBase } from '../lib/base.mjs';
 import {
 	Microscope,
 	FileText,
@@ -84,7 +85,7 @@ const fmt = (d: string | null | undefined) => {
 			<!-- Featured banner -->
 			<div class="relative mb-14 h-80 overflow-hidden rounded-3xl border-8 border-white shadow-xl">
 				<img
-					src="/images/bamboo_research_lab_1790067038548.jpg"
+					src={withBase('/images/bamboo_research_lab_1790067038548.jpg')}
 					alt="Phòng nghiên cứu họ Gừng"
 					class="h-full w-full object-cover"
 				/>
@@ -117,7 +118,7 @@ const fmt = (d: string | null | undefined) => {
 						</p>
 					</div>
 					<a
-						href="/taxonomy"
+						href={withBase('/taxonomy')}
 						class="inline-flex items-center gap-2 self-start rounded-xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-100 sm:self-auto"
 					>
 						<TreeDeciduous size={16} class="text-emerald-700" />

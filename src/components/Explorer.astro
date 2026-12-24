@@ -9,6 +9,7 @@ import {
 	profileFlags,
 } from '../lib/explorer-ginger.mjs';
 import { matchesRegion } from '../lib/explorer-region.mjs';
+import { withBase } from '../lib/base.mjs';
 
 interface Species {
 	name?: string | null;
@@ -185,7 +186,7 @@ const regionItems = regions
 			<p class="mb-4 text-xs leading-relaxed text-emerald-700">
 				Cộng đồng nhà thực vật học của chúng tôi có thể giúp bạn nhận diện các loài họ Gừng chưa xác định.
 			</p>
-			<a href="/community" class="text-xs font-black text-emerald-900 underline">
+			<a href={withBase('/community')} class="text-xs font-black text-emerald-900 underline">
 				Liên hệ chuyên gia
 			</a>
 		</div>

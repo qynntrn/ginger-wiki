@@ -1,6 +1,7 @@
 // Nav search: lazy-loads /search.json, accent-insensitive match on
 // name / latin / vernaculars / genus, keyboard navigable, `/` to focus.
 import { displayName } from '../lib/groups.mjs';
+import { withBase } from '../lib/base.mjs';
 
 type Row = { s: string; n: string; l: string; v: string; e: string; g: string; k: string };
 
@@ -17,7 +18,7 @@ let active = -1;
 
 async function _load() {
 	if (rows) return rows;
-	const data: Row[] = await fetch('/search.json').then((r) => r.json());
+	const data: Row[] = await fetch(withBase('/search.json')).then((r) => r.json());
 	rows = data.map((r) => ({ ...r, hay: fold(`${r.n} ${r.l} ${r.v} ${r.e} ${r.g}`) }));
 	return rows;
 }
@@ -30,11 +31,11 @@ function _results(q: string) {
 	const species = rows.filter((r) => r.hay.includes(needle)).sort((a, b) => Number(isPrefix(b)) - Number(isPrefix(a)));
 	const genera = [...new Set(rows.filter((r) => fold(r.g).startsWith(needle)).map((r) => r.g))].slice(0, 2);
 	return [
-		...genera.map((g) => ({ href: `/genus/${g.toLowerCase()}`, title: g, meta: 'Chi', italic: true })),
+		...genera.map((g) => ({ href: withBase(`/genus/${g.toLowerCase()}`), title: g, meta: 'Chi', italic: true })),
 		...species.slice(0, MAX_RESULTS).map((r) => {
 			const { title, scientific } = displayName({ name: r.n, latin: r.l, commonNameVi: r.v });
 			return {
-				href: `/species/${r.s}`,
+				href: withBase(`/species/${r.s}`),
 				title,
 				meta: [scientific, GROUP_LABEL[r.k]].filter(Boolean).join(' · '),
 				italic: false,
@@ -79,7 +80,7 @@ input?.addEventListener('keydown', (e) => {
 	if (e.key !== 'Enter') return;
 	e.preventDefault();
 	const chosen = list?.querySelectorAll('a')[Math.max(active, 0)] as HTMLAnchorElement | undefined;
-	window.location.href = chosen?.href ?? `/explorer?q=${encodeURIComponent(input!.value)}`;
+	window.location.href = chosen?.href ?? withBase(`/explorer?q=${encodeURIComponent(input!.value)}`);
 });
 document.addEventListener('click', (e) => {
 	if (!(e.target as Element).closest('#site-search')) list?.classList.add('hidden');

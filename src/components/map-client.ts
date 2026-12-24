@@ -12,6 +12,7 @@ import {
 	type MapPoint,
 	type MapRegionPin,
 } from '../lib/map-data';
+import { withBase } from '../lib/base.mjs';
 
 type Layer = 'world' | 'vn';
 type View = 'habitat' | 'climate' | 'origins';
@@ -276,10 +277,10 @@ if (root && frame) {
 			const pin = (payload?.regionPins || []).find((p) => p.name === t.dataset.pinRegion);
 			popup.innerHTML = `<p class="mb-1 text-sm font-black text-stone-900">${esc(pin?.name)}</p>
 				<p class="mb-3 text-xs font-medium text-stone-500">${nf.format(pin?.count || 0)} loài trong khu vực</p>
-				<a class="text-xs font-bold text-emerald-700 hover:underline" href="/explorer?region=${encodeURIComponent(pin?.name || '')}">Xem trong Explorer →</a>`;
+				<a class="text-xs font-bold text-emerald-700 hover:underline" href="${withBase(`/explorer?region=${encodeURIComponent(pin?.name || '')}`)}">Xem trong Explorer →</a>`;
 		} else if (t.dataset.pointName) {
 			const slug = t.dataset.pointSlug;
-			const href = slug ? `/species/${slug}` : `/explorer?q=${encodeURIComponent(t.dataset.pointName)}`;
+			const href = withBase(slug ? `/species/${slug}` : `/explorer?q=${encodeURIComponent(t.dataset.pointName)}`);
 			popup.innerHTML = `<p class="mb-1 text-sm font-black text-stone-900">${esc(t.dataset.pointName)}</p>
 				<a class="text-xs font-bold text-emerald-700 hover:underline" href="${href}">Xem hồ sơ →</a>`;
 		} else return;

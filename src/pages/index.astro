@@ -7,6 +7,7 @@ import SpeciesCard from '../components/SpeciesCard.astro';
 import { fetchGlobal, fetchSpeciesList } from '../lib/data';
 import { readFileSync } from 'node:fs';
 import { ArrowRight, ChevronRight, Map as MapIcon, Globe2 } from '@lucide/astro';
+import { withBase } from '../lib/base.mjs';
 
 const global = await fetchGlobal();
 const species = await fetchSpeciesList();
@@ -77,7 +78,7 @@ const heroSubheading =
 					</p>
 				</div>
 				<a
-					href="/explorer"
+					href={withBase('/explorer')}
 					class="group inline-flex items-center justify-center gap-2 self-start rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-800"
 				>
 					Xem toàn bộ cơ sở dữ liệu <ArrowRight size={18} class="transition-transform group-hover:translate-x-0.5" />
@@ -100,13 +101,13 @@ const heroSubheading =
 					</div>
 					<div class="relative mt-8 flex flex-col gap-3">
 						<a
-							href="/explorer"
+							href={withBase('/explorer')}
 							class="w-full rounded-xl bg-white py-3.5 text-center text-sm font-bold text-stone-900 transition-colors hover:bg-emerald-50"
 						>
 							Tìm kiếm nâng cao
 						</a>
 						<a
-							href="/community"
+							href={withBase('/community')}
 							class="w-full rounded-xl border border-white/20 bg-white/5 py-3.5 text-center text-sm font-bold text-white transition-colors hover:bg-white/10"
 						>
 							Đóng góp dữ liệu
@@ -145,7 +146,7 @@ const heroSubheading =
 					</ul>
 
 					<a
-						href="/map"
+						href={withBase('/map')}
 						class="mt-9 inline-flex items-center gap-2.5 rounded-xl bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-emerald-600"
 					>
 						<MapIcon size={18} /> Mở bản đồ
@@ -156,7 +157,7 @@ const heroSubheading =
 					<div class="overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-[0_24px_48px_-28px_rgba(28,25,23,0.35)]">
 						<div class="aspect-[16/10] sm:aspect-video">
 							<img
-								src="/images/bamboo_world_map_1790050724978.jpg"
+								src={withBase('/images/bamboo_world_map_1790050724978.jpg')}
 								alt="Bản đồ phân bố loài thực vật"
 								class="h-full w-full object-cover"
 								loading="lazy"

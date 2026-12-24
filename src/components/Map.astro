@@ -8,6 +8,7 @@ import {
 	regionColor,
 	type MapPayload,
 } from '../lib/map-data';
+import { withBase } from '../lib/base.mjs';
 
 interface Props {
 	data?: MapPayload;
@@ -31,8 +32,8 @@ const {
 } = Astro.props;
 
 const VN_ASPECT = '1200 / 2349.176';
-const worldImg = '/images/bamboo_world_map_1790050724978.jpg';
-const vnImg = '/images/vietnam-map.svg';
+const worldImg = withBase('/images/bamboo_world_map_1790050724978.jpg');
+const vnImg = withBase('/images/vietnam-map.svg');
 
 // Legacy decorative pins (old template) — only when no dataset is passed.
 const pinLabels: Record<string, string> = {

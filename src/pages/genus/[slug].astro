@@ -4,6 +4,7 @@
 import PageShell from '../../layouts/PageShell.astro';
 import { listSpecies, listTaxa } from '../../lib/data';
 import { buildGenera } from '../../lib/groups.mjs';
+import { withBase } from '../../lib/base.mjs';
 import { ChevronRight } from '@lucide/astro';
 
 export async function getStaticPaths() {
@@ -17,9 +18,9 @@ export async function getStaticPaths() {
 const { genus, taxon } = Astro.props;
 const family = genus.species[0]?.family ?? genus.group?.family ?? '';
 const crumbs = [
-	{ label: 'Trang chủ', href: '/' },
-	{ label: genus.group?.label ?? 'Loài', href: `/explorer?filter=${encodeURIComponent(genus.group?.label ?? '')}` },
-	{ label: family, href: `/taxonomy${genus.group?.key === 'gung' ? '#gung' : ''}` },
+	{ label: 'Trang chủ', href: withBase('/') },
+	{ label: genus.group?.label ?? 'Loài', href: withBase(`/explorer?filter=${encodeURIComponent(genus.group?.label ?? '')}`) },
+	{ label: family, href: withBase(`/taxonomy${genus.group?.key === 'gung' ? '#gung' : ''}`) },
 ];
 ---
 
@@ -60,7 +61,7 @@ const crumbs = [
 							genus.species.map((sp: any) => (
 								<tr class="hover:bg-emerald-50">
 									<td class="px-4 py-3">
-										<a href={`/species/${sp._sys?.filename}`} class="flex items-center gap-3 font-medium text-emerald-800 hover:underline">
+										<a href={withBase(`/species/${sp._sys?.filename}`)} class="flex items-center gap-3 font-medium text-emerald-800 hover:underline">
 											{sp.imageUrl ? (
 												<img src={sp.imageUrl} alt="" width="40" height="40" loading="lazy" decoding="async" class="h-10 w-10 shrink-0 rounded object-cover" />
 											) : (

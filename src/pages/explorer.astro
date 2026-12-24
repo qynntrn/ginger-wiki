@@ -4,6 +4,7 @@ import PageShell from '../layouts/PageShell.astro';
 import Explorer from '../components/Explorer.astro';
 import { fetchSpeciesList } from '../lib/data';
 import { regionOptions } from '../lib/explorer-region.mjs';
+import { withBase } from '../lib/base.mjs';
 
 const species = await fetchSpeciesList();
 const filter = Astro.url.searchParams.get('filter') || '';
@@ -20,7 +21,7 @@ const regions = regionOptions(species);
           <p class="text-stone-500">Tìm kiếm và lọc loài trong cơ sở dữ liệu họ Gừng (Zingiberaceae).</p>
         </div>
         <a
-          href="/map"
+          href={withBase('/map')}
           class="rounded-xl border border-stone-200 bg-white px-5 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50"
         >
         Xem trên bản đồ →

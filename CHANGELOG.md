@@ -5,7 +5,8 @@
 - **Hero**: thay ảnh nền trang chủ bằng `public/images/ginger-hero.jpg` (`1280 × 721 px`, 447 KB), xoá ảnh nền tre cũ.
 - **Đăng nhập (`/login`)**: thêm `src/lib/auth.mjs` (SHA-256 pure JS, kiểm tra tài khoản, lọc `?next=` chống open-redirect, lưu phiên `localStorage`/`sessionStorage`), trang độc lập `src/pages/login.astro` + `src/components/login-client.ts` (mặc định ghi nhớ đăng nhập), cổng kiểm tra sớm trong `<head>` của `src/layouts/Layout.astro` + nút Đăng xuất.
 - **CI**: bỏ cờ `--bun` ở script `check` trong `package.json` (`bunx astro check`) để tránh lỗi Bun với `@astrojs/language-server` trên GitHub Actions.
-- **Verify**: `tests/auth.test.mjs` + toàn bộ 12 bộ test + `verify-taxonomy.mjs` pass; `astro check` 0 lỗi; `astro build` 210 trang.
+- **GitHub Pages (`/ginger-wiki`)**: hỗ trợ `BASE_PATH` trong `astro.config.mjs` + `src/lib/base.mjs` (`withBase`), gắn tiền tố `/ginger-wiki` cho toàn bộ link, ảnh, `/search.json`, `/login`, `/admin/` khi deploy GitHub Pages (local dev vẫn chạy gốc `/`).
+- **Verify**: `tests/auth.test.mjs` + toàn bộ 12 bộ test + `verify-taxonomy.mjs` pass; `astro check` 0 lỗi; `astro build` 210 trang (`0` root-path leaks).
 
 ## [26-11-28] Audit giao diện + responsive mobile
 

@@ -12,6 +12,7 @@ import {
 	saveAuth,
 	clearAuth,
 } from '../src/lib/auth.mjs';
+import { withBase } from '../src/lib/base.mjs';
 
 const _nodeSha256 = (s) => createHash('sha256').update(s).digest('hex');
 
@@ -37,6 +38,17 @@ assert.equal(sanitizeNextPath('//evil.example/'), '/');
 assert.equal(sanitizeNextPath('/login?next=/'), '/');
 assert.equal(sanitizeNextPath(''), '/');
 assert.equal(sanitizeNextPath(null), '/');
+
+// Subpath (GitHub Pages BASE_PATH=/ginger-wiki)
+assert.equal(sanitizeNextPath('/ginger-wiki/explorer?q=curcuma', '/ginger-wiki'), '/ginger-wiki/explorer?q=curcuma');
+assert.equal(sanitizeNextPath('/ginger-wiki/login', '/ginger-wiki'), '/ginger-wiki/');
+assert.equal(sanitizeNextPath('/other-repo/', '/ginger-wiki'), '/ginger-wiki/');
+assert.equal(sanitizeNextPath('', '/ginger-wiki'), '/ginger-wiki/');
+assert.equal(withBase('/', '/ginger-wiki'), '/ginger-wiki/');
+assert.equal(withBase('/login', '/ginger-wiki'), '/ginger-wiki/login');
+assert.equal(withBase('/ginger-wiki/login', '/ginger-wiki'), '/ginger-wiki/login');
+assert.equal(withBase('https://example.com/a.jpg', '/ginger-wiki'), 'https://example.com/a.jpg');
+assert.equal(withBase('/explorer', ''), '/explorer');
 
 // Storage persistence & logout
 const _memStore = () => {

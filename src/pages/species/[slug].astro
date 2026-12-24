@@ -6,6 +6,7 @@ import Map from '../../components/Map.astro';
 import { fetchSpeciesDetail, fetchSpeciesList } from '../../lib/data';
 import { ChevronRight, BadgeCheck } from '@lucide/astro';
 import { groupOf, genusSlug } from '../../lib/groups.mjs';
+import { withBase } from '../../lib/base.mjs';
 
 export async function getStaticPaths() {
   const species = await fetchSpeciesList();
@@ -14,7 +15,7 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 const species = (await fetchSpeciesDetail(slug!)) as any;
-if (!species) return Astro.redirect('/explorer');
+if (!species) return Astro.redirect(withBase('/explorer'));
 
 // `> Nguồn:` footers are lifted out of the body by src/lib/remark-sources.mjs.
 const { Content, headings = [], sourceList: { sources, updated: sourcesUpdated } } = species;
@@ -39,7 +40,7 @@ const slugByName = new globalThis.Map(
 const related = (species.relatedSpeciesNames || []).map((n: string) => {
   const target = slugByName.get(n.toLowerCase());
   return target
-    ? { name: n, href: `/species/${target}`, external: false }
+    ? { name: n, href: withBase(`/species/${target}`), external: false }
     : { name: n, href: `https://www.inaturalist.org/taxa/search?q=${encodeURIComponent(n)}`, external: true };
 });
 const stats = [
@@ -51,10 +52,10 @@ const stats = [
 const group = groupOf(species);
 const nameIsLatin = !!species.latin && species.name === species.latin;
 const crumbs = [
-  { label: 'Trang chủ', href: '/' },
-  group && { label: group.label, href: `/explorer?filter=${encodeURIComponent(group.label)}` },
-  species.family && { label: species.family, href: `/taxonomy${group?.key === 'gung' ? '#gung' : ''}`, italic: false },
-  species.genus && { label: species.genus, href: `/genus/${genusSlug(species.genus)}`, italic: true },
+  { label: 'Trang chủ', href: withBase('/') },
+  group && { label: group.label, href: withBase(`/explorer?filter=${encodeURIComponent(group.label)}`) },
+  species.family && { label: species.family, href: withBase(`/taxonomy${group?.key === 'gung' ? '#gung' : ''}`), italic: false },
+  species.genus && { label: species.genus, href: withBase(`/genus/${genusSlug(species.genus)}`), italic: true },
 ].filter(Boolean) as { label: string; href: string; italic?: boolean }[];
 
 // Wiki table of contents: body h2s + the page-level sections rendered below.
@@ -148,7 +149,7 @@ const SOURCES_VISIBLE = 5;
                 <div class="grid grid-cols-5 gap-2 px-4 py-1.5">
                   <dt class="col-span-2 text-stone-500">{item.label}</dt>
                   <dd class="col-span-3 text-stone-900">
-                    {item.label === 'Chi' ? <a href={`/genus/${genusSlug(item.value)}`} class="text-emerald-800 italic hover:underline">{item.value}</a> : item.value}
+                    {item.label === 'Chi' ? <a href={withBase(`/genus/${genusSlug(item.value)}`)} class="text-emerald-800 italic hover:underline">{item.value}</a> : item.value}
                   </dd>
                 </div>
               ))}
