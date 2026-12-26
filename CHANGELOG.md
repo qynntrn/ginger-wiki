@@ -1,5 +1,9 @@
 # Changelog
 
+## [26-12-26] Ẩn mục `/industry`
+
+- **Ẩn `/industry`**: bỏ mục "Ứng dụng" khỏi nav (`content/global/index.json`), comment link footer (`src/layouts/Layout.astro`), lưu trữ trang tại `src/pages/_industry.astro` và `src/pages/_industry/[slug].astro`, chuyển hướng `/industry` và `/economy` về trang chủ trong `astro.config.mjs`.
+
 ## [26-12-24] Ảnh nền trang chủ mới + cổng đăng nhập `/login`
 
 - **Hero**: thay ảnh nền trang chủ bằng `public/images/ginger-hero.jpg` (`1280 × 721 px`, 447 KB), xoá ảnh nền tre cũ.

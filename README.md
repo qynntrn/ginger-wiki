@@ -440,11 +440,8 @@ Static-compatible client-side login gate protecting all public wiki pages (works
   species/explorer, regional stats, deep links `?layer=&view=&region=`
 - `/gallery` — hidden (redirects to `/`; page archived at `src/pages/_gallery.astro`)
 - `/community` — 3-step wizard to submit new ginger/galangal species (R2 image upload + GitHub PR review via Cloudflare Worker)
-- `/industry` — industry hub: sectors, products, organizations, projects,
-  reports with search/filter/deep links, species recommender and ROI
-  calculator (vanilla-JS island)
-- `/industry/[slug]` — sector detail: value chain, market stats, products,
-  partners, projects, reports and matching species
+- `/industry` — hidden (redirects to `/`; page archived at `src/pages/_industry.astro`)
+- `/industry/[slug]` — hidden (archived at `src/pages/_industry/[slug].astro`)
 - `/research` — Open Access Zingiberaceae research archive (Europe PMC daily
   sync at 08:00 GMT+7): topic & genus filters, search, working PDF/DOI links,
   share modal with copy, under-development submission notice

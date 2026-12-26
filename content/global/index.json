@@ -45,7 +45,6 @@
     { "label": "Tra cứu", "icon": "search", "href": "/explorer" },
     { "label": "Phân loại", "icon": "library", "href": "/taxonomy" },
     { "label": "Bản đồ", "icon": "globe", "href": "/map" },
-    { "label": "Ứng dụng", "icon": "factory", "href": "/industry" },
     { "label": "Nghiên cứu", "icon": "microscope", "href": "/research" },
     { "label": "Cộng đồng", "icon": "users", "href": "/community" }
   ]

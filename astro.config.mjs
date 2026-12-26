@@ -32,7 +32,8 @@ export default defineConfig({
   },
   // Legacy routes from the previous template → new template routes.
   redirects: {
-    '/economy': `${redirectBase}/industry`,
+    '/economy': `${redirectBase}/`,
+    '/industry': `${redirectBase}/`,
     '/species': `${redirectBase}/explorer`,
     '/gallery': `${redirectBase}/`,
   },
